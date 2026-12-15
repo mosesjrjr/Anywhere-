@@ -5,6 +5,7 @@ import {
 } from "./auth.js";
 
 const accountForm = document.getElementById("accountForm");
+const nameField = document.getElementById("nameField");
 const accountName = document.getElementById("accountName");
 const accountEmail = document.getElementById("accountEmail");
 const accountPassword = document.getElementById("accountPassword");
@@ -21,8 +22,12 @@ function showMessage(message, isError = false) {
 }
 
 function updateAccountMode() {
-  accountName.hidden = !isRegistering;
+  nameField.hidden = !isRegistering;
   accountName.required = isRegistering;
+
+  accountPassword.autocomplete = isRegistering
+    ? "new-password"
+    : "current-password";
 
   accountButton.textContent = isRegistering
     ? "Create account"
@@ -49,7 +54,7 @@ switchMode.addEventListener("click", () => {
   updateAccountMode();
 });
 
-accountForm.addEventListener("submit", async (event) => {
+accountForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const name = accountName.value.trim();
@@ -66,11 +71,12 @@ accountForm.addEventListener("submit", async (event) => {
   try {
     if (isRegistering) {
       await registerUser(name, email, password);
-      window.location.href = "index.html";
     } else {
       await loginUser(email, password);
-      window.location.href = "index.html";
     }
+
+    window.location.href = "index.html";
+
   } catch (error) {
     console.error("Account error:", error);
 
@@ -99,6 +105,7 @@ accountForm.addEventListener("submit", async (event) => {
       "Something went wrong. Please try again.",
       true
     );
+
   } finally {
     accountButton.disabled = false;
     updateAccountButton();
