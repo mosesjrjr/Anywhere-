@@ -1,0 +1,607 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover extraordinary places and experiences anywhere in the world.">
+  <meta name="theme-color" content="#101d2e">
+
+  <title>ANYWHERE — Discover Your Next Experience</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<header class="site-header">
+
+  <a class="brand" href="index.html" aria-label="ANYWHERE homepage">
+    ANYWHERE<span>.</span>
+  </a>
+
+  <nav class="desktop-nav" id="mainNavigation" aria-label="Main navigation">
+    <a href="#explore">Explore</a>
+    <a href="#moods">By mood</a>
+    <a href="#planner">Plan a day</a>
+    <a href="#daily">Daily discovery</a>
+    <a href="account.html">My Account</a>
+  </nav>
+
+  <div class="header-actions">
+
+    <button
+      class="saved-nav"
+      id="savedNav"
+      type="button"
+      aria-label="View saved destinations"
+    >
+      ♡ Saved <b id="savedCount">0</b>
+    </button>
+
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-controls="mainNavigation"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+  </div>
+
+</header>
+
+<main>
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="hero-shade"></div>
+
+    <div class="hero-content wrap">
+
+      <p class="eyebrow light">
+        YOUR NEXT GREAT STORY STARTS HERE
+      </p>
+
+      <h1>
+        The world is waiting<br>
+        to be <em>discovered.</em>
+      </h1>
+
+      <p class="hero-copy">
+        Find extraordinary places, unexpected experiences
+        and things worth getting out of bed for.
+      </p>
+
+      <form class="hero-search" id="searchForm">
+
+        <span class="search-icon" aria-hidden="true">⌕</span>
+
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search places, countries or experiences..."
+          aria-label="Search destinations"
+        >
+
+        <button class="btn btn-teal" type="submit">
+          Explore
+        </button>
+
+      </form>
+
+      <div class="hero-bottom">
+
+        <span>✦ Curated inspiration for curious people</span>
+
+        <button
+          class="text-button light"
+          id="heroSurprise"
+          type="button"
+        >
+          Surprise me ↗
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- QUICK FILTERS -->
+
+  <section class="quick-strip wrap" aria-label="Quick discovery filters">
+
+    <button class="quick-chip" type="button" data-quick="free">
+      ◎ Free experiences
+    </button>
+
+    <button class="quick-chip" type="button" data-quick="weekend">
+      ◷ Weekend ideas
+    </button>
+
+    <button class="quick-chip" type="button" data-quick="nature">
+      ⌁ Nature escapes
+    </button>
+
+    <button class="quick-chip" type="button" data-quick="culture">
+      ✧ Culture & food
+    </button>
+
+  </section>
+
+  <!-- MOODS -->
+
+  <section class="section wrap" id="moods">
+
+    <div class="section-heading">
+
+      <p class="eyebrow">START WITH A FEELING</p>
+
+      <h2>What are you in the mood for?</h2>
+
+      <p class="muted">
+        Tell us the kind of day you want.
+        We'll find somewhere to begin.
+      </p>
+
+    </div>
+
+    <div class="mood-grid">
+
+      <button class="mood-card mood-relax" type="button" data-mood="relax">
+        <span>☼</span>
+        <b>Relax & recharge</b>
+        <small>Slow down and breathe</small>
+      </button>
+
+      <button class="mood-card mood-adventure" type="button" data-mood="adventure">
+        <span>⌁</span>
+        <b>Seek adventure</b>
+        <small>Take the scenic route</small>
+      </button>
+
+      <button class="mood-card mood-culture" type="button" data-mood="culture">
+        <span>✧</span>
+        <b>Culture & discovery</b>
+        <small>See life differently</small>
+      </button>
+
+      <button class="mood-card mood-food" type="button" data-mood="food">
+        <span>♨</span>
+        <b>Taste something new</b>
+        <small>Follow your appetite</small>
+      </button>
+
+      <button class="mood-card mood-unique" type="button" data-mood="unique">
+        <span>✦</span>
+        <b>Something unusual</b>
+        <small>Find the unexpected</small>
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- EXPLORE -->
+
+  <section class="section explore-section" id="explore">
+
+    <div class="wrap">
+
+      <div class="section-heading split">
+
+        <div>
+
+          <p class="eyebrow">GO BEYOND THE OBVIOUS</p>
+
+          <h2>Find your somewhere.</h2>
+
+          <p class="muted">
+            A few places to spark your next idea.
+          </p>
+
+        </div>
+
+        <button class="text-button" id="clearFilters" type="button">
+          Reset filters ↗
+        </button>
+
+      </div>
+
+      <div class="filter-bar">
+
+        <label class="filter-field">
+          <span>Experience</span>
+
+          <select id="categoryFilter">
+            <option value="all">All experiences</option>
+            <option value="nature">Nature</option>
+            <option value="culture">Culture</option>
+            <option value="food">Food</option>
+            <option value="adventure">Adventure</option>
+            <option value="relax">Relaxation</option>
+            <option value="unique">Unusual</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Budget per person</span>
+
+          <select id="budgetFilter">
+            <option value="any">Any budget</option>
+            <option value="0">Free</option>
+            <option value="25">Under $25</option>
+            <option value="75">Under $75</option>
+            <option value="150">Under $150</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Time available</span>
+
+          <select id="timeFilter">
+            <option value="any">Any amount</option>
+            <option value="3">3 hours</option>
+            <option value="6">Half a day</option>
+            <option value="24">A full day</option>
+            <option value="48">A weekend</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Region</span>
+
+          <select id="regionFilter">
+            <option value="all">Anywhere</option>
+            <option value="Africa">Africa</option>
+            <option value="Asia">Asia</option>
+            <option value="Europe">Europe</option>
+            <option value="North America">North America</option>
+            <option value="South America">South America</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+        </label>
+
+      </div>
+
+      <div class="results-meta">
+
+        <span id="resultsLabel">
+          Discover these experiences
+        </span>
+
+        <span id="resultsCount"></span>
+
+      </div>
+
+      <div
+        class="destination-grid"
+        id="destinationGrid"
+        aria-live="polite"
+      ></div>
+
+      <div class="empty-state hidden" id="emptyState">
+
+        <div>⌁</div>
+
+        <h3>No exact matches yet</h3>
+
+        <p>Try widening your filters.</p>
+
+        <button class="btn btn-dark" id="emptyReset" type="button">
+          Clear filters
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- SURPRISE -->
+
+  <section class="surprise-band">
+
+    <div class="wrap surprise-inner">
+
+      <div>
+
+        <p class="eyebrow light">
+          LEAVE THE DECIDING TO US
+        </p>
+
+        <h2>
+          Not sure where to go?<br>
+          <em>Let curiosity lead.</em>
+        </h2>
+
+        <p>
+          One tap. One unexpected idea.
+          A whole new possibility.
+        </p>
+
+      </div>
+
+      <button class="surprise-orb" id="surpriseButton" type="button">
+
+        <span>✦</span>
+
+        <b>Surprise<br>me</b>
+
+        <small>FIND MY NEXT SOMEWHERE ↗</small>
+
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- PLANNER -->
+
+  <section class="section wrap" id="planner">
+
+    <div class="planner-panel">
+
+      <div class="planner-intro">
+
+        <p class="eyebrow">MAKE THE MOST OF TODAY</p>
+
+        <h2>Your day, <em>reimagined.</em></h2>
+
+        <p class="muted">
+          A few details are all we need to suggest
+          an experience that fits your day.
+        </p>
+
+        <div class="planner-note">
+          ✦ No perfect plan required.
+          Just a starting point.
+        </div>
+
+      </div>
+
+      <form class="planner-form" id="plannerForm">
+
+        <label>
+          Where are you looking?
+
+          <input
+            id="plannerLocation"
+            type="text"
+            placeholder="Any country or city (optional)"
+            maxlength="100"
+          >
+        </label>
+
+        <div class="form-row">
+
+          <label>
+            How much time?
+
+            <select id="plannerTime">
+              <option value="3">A few hours</option>
+              <option value="6">Half a day</option>
+              <option value="24">A full day</option>
+              <option value="48">A weekend</option>
+            </select>
+          </label>
+
+          <label>
+            Budget per person
+
+            <select id="plannerBudget">
+              <option value="25">Under $25</option>
+              <option value="75">Under $75</option>
+              <option value="150">Under $150</option>
+              <option value="500">Flexible</option>
+            </select>
+          </label>
+
+        </div>
+
+        <label>
+          What sounds good?
+
+          <select id="plannerMood">
+            <option value="any">Surprise me</option>
+            <option value="nature">Nature & outdoors</option>
+            <option value="culture">Culture & history</option>
+            <option value="food">Food & local flavours</option>
+            <option value="adventure">Adventure</option>
+            <option value="relax">Rest & relaxation</option>
+          </select>
+        </label>
+
+        <button class="btn btn-teal btn-wide" type="submit">
+          Create my experience ↗
+        </button>
+
+        <p class="form-hint">
+          Suggestions are inspiration, not live availability
+          or confirmed prices.
+        </p>
+
+      </form>
+
+    </div>
+
+    <div
+      class="planner-results hidden"
+      id="plannerResults"
+      aria-live="polite"
+    ></div>
+
+  </section>
+
+  <!-- DAILY DISCOVERY -->
+
+  <section class="daily-section" id="daily">
+
+    <div class="wrap daily-inner">
+
+      <div>
+
+        <p class="eyebrow light">
+          A LITTLE INSPIRATION, EVERY DAY
+        </p>
+
+        <h2>
+          Your Daily<br>
+          <em>Anywhere.</em>
+        </h2>
+
+        <p>
+          One destination to put on your radar.
+          A new corner of the world to get curious about.
+        </p>
+
+        <button class="btn btn-light" id="dailyButton" type="button">
+          Discover today's place ↗
+        </button>
+
+      </div>
+
+      <div class="daily-card" id="dailyCard">
+
+        <div class="daily-image"></div>
+
+        <div class="daily-card-info">
+
+          <span class="eyebrow">TODAY'S DISCOVERY</span>
+
+          <h3 id="dailyName">
+            The world is full of surprises.
+          </h3>
+
+          <p id="dailyDescription">
+            Find your next somewhere.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- NEWSLETTER -->
+
+  <section class="section wrap newsletter">
+
+    <div>
+
+      <p class="eyebrow">THE WORLD, IN YOUR INBOX</p>
+
+      <h2>Stay curious.</h2>
+
+      <p class="muted">
+        Get a little inspiration for your next adventure.
+      </p>
+
+    </div>
+
+    <form id="newsletterForm">
+
+      <input
+        id="newsletterEmail"
+        type="email"
+        placeholder="Your email address"
+        aria-label="Your email address"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <button class="btn btn-dark" type="submit">
+        Keep me inspired ↗
+      </button>
+
+      <small id="newsletterMessage" role="status" aria-live="polite">
+        Subscribe for destination inspiration.
+      </small>
+
+    </form>
+
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+  <div class="wrap footer-top">
+
+    <a class="brand brand-light" href="index.html">
+      ANYWHERE<span>.</span>
+    </a>
+
+    <p>The world is waiting to be discovered.</p>
+
+    <a href="#explore">Start exploring ↑</a>
+
+  </div>
+
+  <div class="wrap footer-bottom">
+
+    <span>© <span id="year"></span> ANYWHERE.</span>
+
+    <span>Discover responsibly.</span>
+
+  </div>
+
+</footer>
+
+<!-- DESTINATION DETAILS MODAL -->
+
+<div
+  class="modal-backdrop hidden"
+  id="modalBackdrop"
+  role="presentation"
+>
+  <div
+    class="detail-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+
+    <button
+      class="modal-close"
+      id="modalClose"
+      type="button"
+      aria-label="Close destination details"
+    >
+      ×
+    </button>
+
+    <div id="modalContent"></div>
+
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+
+<div
+  class="toast"
+  id="toast"
+  role="status"
+  aria-live="polite"
+></div>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>

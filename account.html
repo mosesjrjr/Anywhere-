@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101d2e">
+
+  <title>ANYWHERE | Your Account</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .account-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 30px 18px;
+      background: var(--cream);
+    }
+
+    .account-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 35px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 15px 45px rgba(16, 29, 46, 0.08);
+    }
+
+    .account-brand {
+      display: block;
+      margin-bottom: 25px;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 1.3rem;
+      text-decoration: none;
+    }
+
+    .account-card h1 {
+      margin-bottom: 10px;
+      color: var(--navy);
+      font-family: "Playfair Display", serif;
+    }
+
+    .account-description {
+      margin-bottom: 25px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .account-field {
+      margin-bottom: 17px;
+    }
+
+    .account-field label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .account-field input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font: inherit;
+      outline: none;
+    }
+
+    .account-field input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
+    }
+
+    .account-submit {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--teal);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .account-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #accountMessage {
+      min-height: 24px;
+      margin-top: 15px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .switch {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 22px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    #switchMode {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #switchMode:focus-visible,
+    .account-submit:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .account-card {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="account-page">
+
+    <section class="account-card">
+
+      <a href="index.html" class="account-brand">
+        ANYWHERE
+      </a>
+
+      <h1>Welcome to ANYWHERE</h1>
+
+      <p class="account-description">
+        Sign in or create an account to save your favourite destinations and discoveries.
+      </p>
+
+      <form id="accountForm">
+
+        <div class="account-field" id="nameField" hidden>
+          <label for="accountName">Your name</label>
+          <input
+            type="text"
+            id="accountName"
+            name="name"
+            autocomplete="name"
+            placeholder="Enter your name"
+          >
+        </div>
+
+        <div class="account-field">
+          <label for="accountEmail">Email address</label>
+          <input
+            type="email"
+            id="accountEmail"
+            name="email"
+            autocomplete="email"
+            placeholder="Enter your email"
+            required
+          >
+        </div>
+
+        <div class="account-field">
+          <label for="accountPassword">Password</label>
+          <input
+            type="password"
+            id="accountPassword"
+            name="password"
+            autocomplete="current-password"
+            minlength="6"
+            placeholder="Enter your password"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="accountButton"
+          class="account-submit"
+        >
+          Sign in
+        </button>
+
+        <p
+          id="accountMessage"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <div class="switch">
+        <span id="switchText">Don't have an account?</span>
+
+        <button
+          type="button"
+          id="switchMode"
+          aria-pressed="false"
+        >
+          Create account
+        </button>
+      </div>
+
+      <p style="text-align:center; margin-top:25px;">
+        <a href="index.html" style="color:var(--muted);">
+          ← Back to homepage
+        </a>
+      </p>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="account.js"></script>
+
+</body>
+</html>

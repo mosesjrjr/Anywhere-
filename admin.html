@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101d2e">
+
+  <title>ANYWHERE | Admin Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .admin-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 35px 18px;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .admin-header a {
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .admin-panel {
+      background: white;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin: 25px 0;
+    }
+
+    .admin-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .admin-form input,
+    .admin-form textarea,
+    .admin-form select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .admin-form textarea {
+      min-height: 100px;
+      grid-column: 1 / -1;
+      resize: vertical;
+    }
+
+    .admin-form .wide {
+      grid-column: 1 / -1;
+    }
+
+    .admin-button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--teal);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .destination-row {
+      padding: 16px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .destination-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .destination-actions button {
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    #adminMessage {
+      margin: 15px 0;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      .admin-form {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-form textarea,
+      .admin-form .wide {
+        grid-column: auto;
+      }
+
+      .destination-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="admin-page">
+
+    <header class="admin-header">
+      <div>
+        <p>ANYWHERE CONTROL CENTRE</p>
+        <h1>Admin Dashboard</h1>
+      </div>
+
+      <a href="index.html">← Website</a>
+    </header>
+
+    <section class="admin-panel">
+
+      <h2>Add a destination</h2>
+
+      <form id="destinationForm" class="admin-form">
+
+        <input
+          id="name"
+          placeholder="Destination name"
+          required
+          maxlength="120"
+        >
+
+        <input
+          id="country"
+          placeholder="Country"
+          required
+          maxlength="100"
+        >
+
+        <input
+          id="region"
+          placeholder="Region / continent"
+          required
+          maxlength="100"
+        >
+
+        <input
+          id="image_url"
+          type="url"
+          placeholder="HTTPS image URL"
+          required
+        >
+
+        <input
+          id="category"
+          placeholder="Categories: nature, culture, food, adventure, relax, unique"
+        >
+
+        <input
+          id="mood"
+          placeholder="Moods: nature, culture, food, adventure, relax, unique"
+        >
+
+        <input
+          id="estimated_price"
+          type="number"
+          min="0"
+          step="1"
+          value="0"
+          placeholder="Estimated price in USD"
+        >
+
+        <input
+          id="estimated_hours"
+          type="number"
+          min="1"
+          step="1"
+          value="3"
+          required
+          placeholder="Estimated hours"
+        >
+
+        <input
+          id="best_season"
+          placeholder="Best season"
+        >
+
+        <select id="published">
+          <option value="false">Save as draft</option>
+          <option value="true">Publish destination</option>
+        </select>
+
+        <textarea
+          id="description"
+          placeholder="Destination description"
+          required
+          maxlength="2000"
+        ></textarea>
+
+        <textarea
+          id="travel_tip"
+          placeholder="Travel tip"
+          maxlength="1000"
+        ></textarea>
+
+        <button
+          class="admin-button wide"
+          type="submit"
+        >
+          Add destination
+        </button>
+
+      </form>
+
+      <p id="adminMessage" role="status" aria-live="polite"></p>
+
+    </section>
+
+    <section class="admin-panel">
+
+      <h2>Manage destinations</h2>
+
+      <div id="destinationList">
+        Loading destinations...
+      </div>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="admin.js"></script>
+
+</body>
+</html>
