@@ -1,4 +1,4 @@
-
+import "./location.js";
 import {
   auth,
   db,
