@@ -3,118 +3,60 @@ import {
   auth,
   db,
   doc,
+  getDoc,
   updateDoc,
   serverTimestamp,
   onAuthStateChanged
 } from "./firebase.js";
 
-// ======================================
-// ANYWHERE LOCATION FEATURE
-// ======================================
+const $ = id => document.getElementById(id);
 
-let detectedLocation = null;
-let signedInUser = null;
+let currentUser = null;
+let selectedLocation = null;
 
-function createLocationPanel() {
-  const explore = document.querySelector("#explore");
+function setMessage(message, error = false) {
+  const element = $("locationMessage");
+  if (!element) return;
 
-  if (!explore || document.querySelector("#anywhereLocation")) return;
+  element.textContent = message;
+  element.style.color = error ? "#b42318" : "#718091";
+}
 
-  const panel = document.createElement("section");
+function showLocation(location) {
+  selectedLocation = {
+    city: String(location.city || "").trim(),
+    region: String(location.region || "").trim(),
+    country: String(location.country || "").trim(),
+    permission: Boolean(location.permission)
+  };
 
-  panel.id = "anywhereLocation";
-  panel.style.cssText = `
-    margin: 35px auto;
-    max-width: 1100px;
-    padding: 25px;
-    background: white;
-    border: 1px solid #e6e9e7;
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(16,29,46,.04);
-  `;
+  const name = [
+    selectedLocation.city,
+    selectedLocation.region,
+    selectedLocation.country
+  ].filter(Boolean).join(", ");
 
-  panel.innerHTML = `
-    <div style="max-width:700px">
-      <p style="color:#16a6a1;font-weight:700;margin-bottom:8px">
-        PERSONALISE YOUR TRAVEL
-      </p>
+  $("locationName").textContent = name;
+  $("locationResult").hidden = false;
 
-      <h2 style="color:#101d2e;margin-bottom:10px">
-        Where are you travelling from?
-      </h2>
+  setMessage("Your starting location is ready.");
+}
 
-      <p style="color:#718091;line-height:1.7;margin-bottom:18px">
-        Share your approximate location to help ANYWHERE understand
-        your starting point when planning trips. Your location is
-        only requested when you press the button.
-      </p>
+function readManualLocation() {
+  const city = $("locationCity").value.trim();
+  const country = $("locationCountry").value.trim();
 
-      <button
-        id="detectLocationButton"
-        type="button"
-        style="
-          background:#16a6a1;
-          color:white;
-          border:0;
-          border-radius:9px;
-          padding:13px 19px;
-          font:inherit;
-          font-weight:700;
-          cursor:pointer;
-        "
-      >
-        Detect my location
-      </button>
+  if (!city || !country) {
+    setMessage("Please enter both your city and country.", true);
+    return;
+  }
 
-      <p
-        id="locationMessage"
-        role="status"
-        aria-live="polite"
-        style="margin-top:15px;color:#718091;line-height:1.6"
-      >
-        Your location has not been shared.
-      </p>
-
-      <div id="locationDetails" hidden>
-        <p style="color:#101d2e;font-weight:700;margin-bottom:12px">
-          Starting location:
-          <span id="detectedLocationName"></span>
-        </p>
-
-        <button
-          id="saveLocationButton"
-          type="button"
-          style="
-            background:#101d2e;
-            color:white;
-            border:0;
-            border-radius:9px;
-            padding:12px 18px;
-            font:inherit;
-            font-weight:700;
-            cursor:pointer;
-          "
-        >
-          Save location to my account
-        </button>
-      </div>
-
-      <p style="font-size:.85rem;color:#718091;margin-top:15px">
-        You can still use ANYWHERE without sharing your location.
-        We do not continuously track your movements.
-      </p>
-    </div>
-  `;
-
-  explore.parentNode.insertBefore(panel, explore);
-
-  document
-    .querySelector("#detectLocationButton")
-    .addEventListener("click", detectLocation);
-
-  document
-    .querySelector("#saveLocationButton")
-    .addEventListener("click", saveLocation);
+  showLocation({
+    city,
+    region: "",
+    country,
+    permission: false
+  });
 }
 
 // ======================================
@@ -122,33 +64,38 @@ function createLocationPanel() {
 // ======================================
 
 async function detectLocation() {
-  const message = document.querySelector("#locationMessage");
-  const button = document.querySelector("#detectLocationButton");
-
   if (!navigator.geolocation) {
-    message.textContent =
-      "Your browser does not support location detection. You can continue using ANYWHERE without it.";
+    setMessage("Your browser does not support location detection.", true);
     return;
   }
 
+  const button = $("detectLocationButton");
+
   button.disabled = true;
-  button.textContent = "Detecting...";
-  message.textContent = "Waiting for location permission...";
+  button.textContent = "Detecting location...";
+  setMessage("Please allow location access in your browser.");
 
   navigator.geolocation.getCurrentPosition(
     async position => {
       try {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
+        const { latitude, longitude } = position.coords;
 
-        message.textContent = "Finding your approximate city...";
+        setMessage("Identifying your city and country...");
 
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=10&addressdetails=1`
+        const url = new URL(
+          "https://nominatim.openstreetmap.org/reverse"
         );
 
+        url.searchParams.set("format", "jsonv2");
+        url.searchParams.set("lat", latitude);
+        url.searchParams.set("lon", longitude);
+        url.searchParams.set("zoom", "10");
+        url.searchParams.set("addressdetails", "1");
+
+        const response = await fetch(url);
+
         if (!response.ok) {
-          throw new Error("Location lookup is temporarily unavailable.");
+          throw new Error("The location service is temporarily unavailable.");
         }
 
         const data = await response.json();
@@ -170,34 +117,26 @@ async function detectLocation() {
 
         const country = address.country || "";
 
-        if (!city && !region && !country) {
-          throw new Error("We could not identify your approximate location.");
+        if (!city && !country) {
+          throw new Error("We couldn't identify your city or country.");
         }
 
-        detectedLocation = {
+        $("locationCity").value = city;
+        $("locationCountry").value = country;
+
+        showLocation({
           city,
           region,
-          country
-        };
-
-        const locationName = [
-          city,
-          region,
-          country
-        ].filter(Boolean).join(", ");
-
-        document.querySelector("#detectedLocationName").textContent =
-          locationName;
-
-        document.querySelector("#locationDetails").hidden = false;
-
-        message.textContent =
-          "Location detected. You can now save it to your account.";
+          country,
+          permission: true
+        });
 
       } catch (error) {
-        console.error("Location lookup error:", error);
-        message.textContent =
-          error.message || "Could not identify your location. Please try again.";
+        console.error("Location detection:", error);
+        setMessage(
+          error.message || "Location detection failed. Enter your location manually.",
+          true
+        );
       } finally {
         button.disabled = false;
         button.textContent = "Detect my location";
@@ -206,13 +145,15 @@ async function detectLocation() {
 
     error => {
       const messages = {
-        1: "Location permission was denied. You can enable it in your browser settings.",
-        2: "Your location is currently unavailable. Please try again.",
-        3: "Location detection took too long. Please try again."
+        1: "Location access was denied. You can enter your location manually.",
+        2: "Your location could not be determined. Please try again.",
+        3: "Location detection timed out. Please try again."
       };
 
-      message.textContent =
-        messages[error.code] || "Could not detect your location.";
+      setMessage(
+        messages[error.code] || "Location detection failed.",
+        true
+      );
 
       button.disabled = false;
       button.textContent = "Detect my location";
@@ -220,85 +161,119 @@ async function detectLocation() {
 
     {
       enableHighAccuracy: false,
-      timeout: 15000,
+      timeout: 20000,
       maximumAge: 300000
     }
   );
 }
 
 // ======================================
-// SAVE LOCATION TO FIREBASE
+// SAVE LOCATION
 // ======================================
 
 async function saveLocation() {
-  const message = document.querySelector("#locationMessage");
-  const button = document.querySelector("#saveLocationButton");
-
-  if (!detectedLocation) {
-    message.textContent = "Please detect your location first.";
+  if (!selectedLocation) {
+    setMessage("Detect or enter your location first.", true);
     return;
   }
 
-  if (!signedInUser) {
-    message.textContent =
-      "Please sign in before saving your location to your account.";
-
+  if (!currentUser) {
+    setMessage(
+      "Please sign in to save your starting location. Your location is not being saved yet.",
+      true
+    );
     return;
   }
+
+  const button = $("saveLocationButton");
 
   button.disabled = true;
   button.textContent = "Saving...";
 
   try {
     await updateDoc(
-      doc(db, "users", signedInUser.uid),
+      doc(db, "users", currentUser.uid),
       {
-        locationCity: detectedLocation.city,
-        locationRegion: detectedLocation.region,
-        locationCountry: detectedLocation.country,
-        locationPermission: true,
+        locationCity: selectedLocation.city,
+        locationRegion: selectedLocation.region,
+        locationCountry: selectedLocation.country,
+        locationPermission: selectedLocation.permission,
         locationUpdatedAt: serverTimestamp()
       }
     );
 
-    message.textContent =
-      "Your approximate starting location has been saved to your account.";
-
+    setMessage("Your starting location has been saved successfully.");
     button.textContent = "Location saved";
 
   } catch (error) {
-    console.error("Could not save location:", error);
+    console.error("Saving location:", error);
 
-    message.textContent =
-      "We could not save your location. Please try signing in again.";
+    setMessage(
+      "We couldn't save your location. Please try again.",
+      true
+    );
 
     button.disabled = false;
-    button.textContent = "Save location to my account";
+    button.textContent = "Save starting location";
   }
 }
 
 // ======================================
-// ACCOUNT STATUS
+// LOAD SAVED LOCATION
 // ======================================
 
-onAuthStateChanged(auth, user => {
-  signedInUser = user || null;
+async function loadSavedLocation(user) {
+  if (!user) return;
 
-  const button = document.querySelector("#saveLocationButton");
+  try {
+    const snapshot = await getDoc(
+      doc(db, "users", user.uid)
+    );
 
-  if (!button) return;
+    if (!snapshot.exists()) return;
 
-  if (!signedInUser) {
-    button.textContent = "Save location to my account";
+    const profile = snapshot.data();
+
+    if (!profile.locationCountry && !profile.locationCity) return;
+
+    $("locationCity").value = profile.locationCity || "";
+    $("locationCountry").value = profile.locationCountry || "";
+
+    showLocation({
+      city: profile.locationCity,
+      region: profile.locationRegion,
+      country: profile.locationCountry,
+      permission: profile.locationPermission
+    });
+
+    setMessage("Your saved starting location has been loaded.");
+
+  } catch (error) {
+    console.error("Loading saved location:", error);
+  }
+}
+
+// ======================================
+// INITIALISE
+// ======================================
+
+$("detectLocationButton")?.addEventListener("click", detectLocation);
+
+$("manualLocationButton")?.addEventListener("click", readManualLocation);
+
+$("saveLocationButton")?.addEventListener("click", saveLocation);
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user || null;
+
+  const button = $("saveLocationButton");
+
+  if (button) {
     button.disabled = false;
-  } else {
-    button.textContent = "Save location to my account";
-    button.disabled = false;
+    button.textContent = "Save starting location";
+  }
+
+  if (user) {
+    await loadSavedLocation(user);
   }
 });
-
-// ======================================
-// START
-// ======================================
-
-createLocationPanel();

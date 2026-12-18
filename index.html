@@ -201,6 +201,173 @@
 
   </section>
 
+  <!-- STARTING LOCATION -->
+
+  <section class="section wrap" id="startingLocation">
+
+    <div class="location-panel">
+
+      <div class="location-intro">
+        <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
+
+        <h2>Where are you travelling from?</h2>
+
+        <p class="muted">
+          Set your starting city and country so ANYWHERE can
+          personalise your travel searches and future cost estimates.
+        </p>
+      </div>
+
+      <div class="location-actions">
+
+        <button
+          class="btn btn-teal"
+          id="detectLocationButton"
+          type="button"
+        >
+          <span aria-hidden="true">⌖</span>
+          Detect my location
+        </button>
+
+        <p class="location-or">OR ENTER IT MANUALLY</p>
+
+        <div class="location-fields">
+
+          <label>
+            Your city
+            <input
+              type="text"
+              id="locationCity"
+              placeholder="e.g. Port Harcourt"
+              maxlength="100"
+            >
+          </label>
+
+          <label>
+            Your country
+            <input
+              type="text"
+              id="locationCountry"
+              placeholder="e.g. Nigeria"
+              maxlength="100"
+            >
+          </label>
+
+        </div>
+
+        <button
+          class="btn btn-dark"
+          id="manualLocationButton"
+          type="button"
+        >
+          Use this location
+        </button>
+
+        <div
+          class="location-result"
+          id="locationResult"
+          hidden
+        >
+          <p class="location-result-label">YOUR STARTING LOCATION</p>
+
+          <h3 id="locationName"></h3>
+
+          <button
+            class="btn btn-teal"
+            id="saveLocationButton"
+            type="button"
+          >
+            Save starting location
+          </button>
+        </div>
+
+        <p
+          id="locationMessage"
+          class="location-message"
+          role="status"
+          aria-live="polite"
+        >
+          Your location has not been selected yet.
+        </p>
+
+      </div>
+
+      <p class="location-privacy">
+        Location access is optional. ANYWHERE only requests your
+        device location when you press the detection button.
+        You can also enter your location manually.
+      </p>
+
+    </div>
+
+  </section>
+
+<section class="section wrap" id="travelSearch">
+  <div class="travel-search-panel">
+    <div class="travel-search-intro">
+      <p class="eyebrow">PLAN YOUR NEXT JOURNEY</p>
+      <h2>Where do you want to go?</h2>
+      <p class="muted">
+        Enter your travel details to prepare your journey.
+      </p>
+    </div>
+
+    <form id="travelSearchForm">
+      <div class="travel-search-fields">
+        <label>
+          Destination
+          <input
+            type="text"
+            id="tripDestination"
+            placeholder="e.g. London, United Kingdom"
+            maxlength="120"
+            required
+          >
+        </label>
+
+        <label>
+          Departure date
+          <input type="date" id="tripDeparture" required>
+        </label>
+
+        <label>
+          Return date
+          <input type="date" id="tripReturn" required>
+        </label>
+
+        <label>
+          Number of travellers
+          <select id="tripTravellers" required>
+            <option value="1">1 traveller</option>
+            <option value="2">2 travellers</option>
+            <option value="3">3 travellers</option>
+            <option value="4">4 travellers</option>
+            <option value="5">5 travellers</option>
+            <option value="6">6 travellers</option>
+            <option value="7">7 travellers</option>
+            <option value="8">8 travellers</option>
+            <option value="9">9 travellers</option>
+            <option value="10">10 travellers</option>
+          </select>
+        </label>
+      </div>
+
+      <button class="btn btn-teal" type="submit">
+        Prepare my trip
+      </button>
+    </form>
+
+    <div id="travelSearchResult" class="travel-search-result" hidden>
+      <p class="eyebrow">YOUR TRIP DETAILS</p>
+      <h3 id="tripSummaryTitle"></h3>
+      <p id="tripSummaryDetails"></p>
+      <p class="muted">
+        Live flight and hotel prices will be connected in a later stage.
+      </p>
+    </div>
+  </div>
+</section>
+
   <!-- EXPLORE -->
 
   <section class="section explore-section" id="explore">

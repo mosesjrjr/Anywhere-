@@ -1,4 +1,5 @@
 import "./location.js";
+import "./travel-search.js";
 import {
   auth,
   db,
@@ -75,7 +76,7 @@ const fallbackPlaces = [
     region: "Africa",
     category: ["culture", "food", "adventure"],
     mood: ["culture", "food", "adventure"],
-    price: 15,
+    price: null,
     hours: 4,
     description: "Discover the energy, beaches, markets and creative culture of Lagos.",
     image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80",
@@ -285,7 +286,7 @@ function destinationCard(place) {
         </p>
 
         <div class="card-footer">
-          <strong>${money(place.price)}</strong>
+        <strong>Cost varies</strong>
           <span>${place.hours} hours</span>
 
           <button
@@ -318,9 +319,10 @@ function filteredPlaces() {
       place.category.includes(category);
 
     const matchesBudget =
-      budget === "any" ||
-      place.price <= Number(budget);
-
+  budget === "any" ||
+  place.price === null ||
+  place.price <= Number(budget);
+      
     const matchesTime =
       time === "any" ||
       place.hours <= Number(time);
@@ -529,7 +531,7 @@ function openDetail(id) {
         ).join("")}
       </div>
 
-      <p><strong>Estimated budget:</strong> ${money(place.price)}</p>
+      <p><strong>Experience cost:</strong> Varies by provider, date and activity. No live price is currently available.</p>
       <p><strong>Estimated time:</strong> ${place.hours} hours</p>
 
       ${place.bestSeason
@@ -608,25 +610,23 @@ function plannerSubmit(event) {
       !words.length ||
       words.every(word => text.includes(word));
 
-    const matchesMood =
-      mood === "any" ||
-      place.category.includes(mood) ||
-      place.mood.includes(mood);
+const matchesMood =
+  mood === "any" ||
+  place.category.includes(mood) ||
+  place.mood.includes(mood);
 
-    return (
-      place.hours <= time &&
-      place.price <= budget &&
-      matchesLocation &&
-      matchesMood
-    );
-  });
+return (
+place.hours <= time &&
+matchesLocation &&
+matchesMood
+);
+});
 
-  if (!matches.length) {
-    matches = places.filter(place =>
-      place.hours <= time &&
-      place.price <= budget
-    );
-  }
+if (!matches.length) {
+  matches = places.filter(place =>
+    place.hours <= time
+  );
+}
 
   const panel = $("#plannerResults");
 
