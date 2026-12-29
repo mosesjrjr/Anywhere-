@@ -1,3 +1,4 @@
+
 import "./location.js";
 import "./travel-search.js";
 
@@ -36,8 +37,12 @@ const escapeHTML = value =>
 const safeImage = value => {
   try {
     if (!value) return "";
+
     const url = new URL(value);
-    return url.protocol === "https:" ? url.href : "";
+
+    return url.protocol === "https:"
+      ? url.href
+      : "";
   } catch {
     return "";
   }
@@ -49,13 +54,26 @@ const safeNumber = (value, fallback = null) => {
   }
 
   const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
+
+  return Number.isFinite(number)
+    ? number
+    : fallback;
 };
+
+function formatLabel(value) {
+  return String(value || "")
+    .trim()
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
 
 // Prices are displayed ONLY when verified and linked to a source.
 function verifiedPrice(place) {
   const amount = safeNumber(place.price_amount);
-  const currency = String(place.price_currency || "").trim().toUpperCase();
+  const currency = String(place.price_currency || "")
+    .trim()
+    .toUpperCase();
+
   const source = safeImage(place.price_source_url);
 
   if (
@@ -68,7 +86,11 @@ function verifiedPrice(place) {
     return null;
   }
 
-  return { amount, currency, source };
+  return {
+    amount,
+    currency,
+    source
+  };
 }
 
 function money(place) {
@@ -103,15 +125,21 @@ function showToast(message) {
 
 function setText(selector, value) {
   const element = $(selector);
-  if (element) element.textContent = value;
+
+  if (element) {
+    element.textContent = value;
+  }
 }
 
 function setBackgroundImage(element, image) {
   if (!element) return;
 
-  element.style.backgroundImage = image
-    ? `url("${image.replace(/["\\]/g, "")}")`
+  const safeUrl = safeImage(image);
+
+  element.style.backgroundImage = safeUrl
+    ? `url("${safeUrl.replace(/["\\]/g, "")}")`
     : "";
+
 }
 
 // ======================================
@@ -122,6 +150,7 @@ let places = [];
 let countries = [];
 let savedIds = new Set();
 let currentUser = null;
+
 let activeMood = "all";
 let showingSaved = false;
 let destinationsLoading = false;
@@ -129,6 +158,7 @@ let selectedCountry = "";
 
 let authVersion = 0;
 let savedRequestVersion = 0;
+
 let modalPreviousFocus = null;
 
 // ======================================
@@ -148,6 +178,7 @@ function createCountryBrowser() {
   panel.innerHTML = `
     <div class="country-browser-heading">
       <h2>Explore the world by country</h2>
+
       <p>
         Search the worldwide country directory and find
         published destinations in your selected country.
@@ -250,12 +281,14 @@ function createCountryBrowser() {
 
 function fillCountrySelect(list) {
   const select = $("#anywhereCountrySelect");
+
   if (!select) return;
 
   const current = select.value;
 
   select.innerHTML = `
     <option value="">All countries</option>
+
     ${list.map(country => `
       <option value="${escapeHTML(country.name)}">
         ${escapeHTML(country.name)}
@@ -273,8 +306,6 @@ async function loadCountries() {
 
   const status = $("#anywhereCountryStatus");
 
-  // Primary source uses REST Countries v3.1.
-  // Backup source is used if the primary request fails.
   const sources = [
     {
       url: "https://restcountries.com/v3.1/all?fields=name,cca2",
@@ -352,8 +383,7 @@ async function loadCountries() {
 // ======================================
 
 function normalizeDestination(place) {
-  // Accept both the current Firestore field names
-  // and the older singular field names.
+  // Accept both plural and older singular Firestore fields.
   const rawCategories =
     place.categories ?? place.category ?? [];
 
@@ -372,8 +402,11 @@ function normalizeDestination(place) {
 
   return {
     id: String(place.id || "").trim(),
+
     name: String(place.name || "").trim(),
+
     country: String(place.country || "").trim(),
+
     region: String(place.region || "").trim(),
 
     category: categories
@@ -428,7 +461,7 @@ async function loadDestinations() {
   } catch (error) {
     console.error("Destination loading error:", error);
 
-    // No invented fallback destinations.
+    // Do not display invented fallback destinations.
     places = [];
 
     showToast(
@@ -478,6 +511,7 @@ function destinationCard(place) {
         <div class="card-title-row">
           <div>
             <h3>${escapeHTML(place.name)}</h3>
+
             <span class="card-country">
               ${escapeHTML(place.country)}
             </span>
@@ -518,8 +552,11 @@ function destinationCard(place) {
 
 function filteredPlaces() {
   const category = $("#categoryFilter")?.value || "all";
+
   const budget = $("#budgetFilter")?.value || "any";
+
   const time = $("#timeFilter")?.value || "any";
+
   const region = $("#regionFilter")?.value || "all";
 
   const search = ($("#searchInput")?.value || "")
@@ -562,6 +599,8 @@ function filteredPlaces() {
       ${place.country}
       ${place.region}
       ${place.description}
+      ${place.category.join(" ")}
+      ${place.mood.join(" ")}
     `.toLowerCase();
 
     const matchesSearch =
@@ -589,6 +628,7 @@ function filteredPlaces() {
 
 function render() {
   const grid = $("#destinationGrid");
+
   if (!grid) return;
 
   const results = filteredPlaces();
@@ -636,11 +676,17 @@ function resetFilters() {
     "regionFilter"
   ].forEach(id => {
     const element = document.getElementById(id);
-    if (element) element.selectedIndex = 0;
+
+    if (element) {
+      element.selectedIndex = 0;
+    }
   });
 
   const searchInput = $("#searchInput");
-  if (searchInput) searchInput.value = "";
+
+  if (searchInput) {
+    searchInput.value = "";
+  }
 
   const countrySelect = $("#anywhereCountrySelect");
   const countrySearch = $("#anywhereCountrySearch");
@@ -689,12 +735,14 @@ function saveGuestIds() {
 
   } catch (error) {
     console.error("Could not save destinations:", error);
+
     showToast("Your device could not save this destination.");
   }
 }
 
 async function refreshSaved() {
   const requestVersion = ++savedRequestVersion;
+
   const user = currentUser;
   const version = authVersion;
 
@@ -736,7 +784,10 @@ async function refreshSaved() {
 
 function updateSavedCount() {
   const count = $("#savedCount");
-  if (count) count.textContent = savedIds.size;
+
+  if (count) {
+    count.textContent = savedIds.size;
+  }
 }
 
 async function toggleSaved(id) {
@@ -755,7 +806,9 @@ async function toggleSaved(id) {
 
       savedIds.delete(id);
 
-      if (!userAtStart) saveGuestIds();
+      if (!userAtStart) {
+        saveGuestIds();
+      }
 
       showToast("Removed from saved discoveries.");
 
@@ -768,7 +821,9 @@ async function toggleSaved(id) {
 
       savedIds.add(id);
 
-      if (!userAtStart) saveGuestIds();
+      if (!userAtStart) {
+        saveGuestIds();
+      }
 
       showToast(
         userAtStart
@@ -779,6 +834,28 @@ async function toggleSaved(id) {
 
     updateSavedCount();
     render();
+
+    // Keep the open detail view's save button in sync.
+    const openModal = $("#modalBackdrop");
+
+    if (openModal && !openModal.classList.contains("hidden")) {
+      const modalSaveButton = openModal.querySelector(
+        "[data-save]"
+      );
+
+      if (modalSaveButton?.dataset.save === id) {
+        const isSaved = savedIds.has(id);
+
+        modalSaveButton.textContent = isSaved
+          ? "Remove saved"
+          : "Save destination";
+
+        modalSaveButton.setAttribute(
+          "aria-pressed",
+          String(isSaved)
+        );
+      }
+    }
 
   } catch (error) {
     console.error("Saved destination error:", error);
@@ -796,7 +873,9 @@ function showSaved() {
 
   render();
 
-  $("#explore")?.scrollIntoView({ behavior: "smooth" });
+  $("#explore")?.scrollIntoView({
+    behavior: "smooth"
+  });
 
   if (showingSaved && savedIds.size === 0) {
     showToast("You haven't saved any destinations yet.");
@@ -809,6 +888,7 @@ function showSaved() {
 
 function openDetail(id) {
   const place = places.find(item => item.id === id);
+
   if (!place) return;
 
   const modalContent = $("#modalContent");
@@ -819,69 +899,149 @@ function openDetail(id) {
   modalPreviousFocus = document.activeElement;
 
   const price = verifiedPrice(place);
+  const isSaved = savedIds.has(place.id);
+
+  const categories = place.category.length
+    ? place.category
+    : [];
+
+  const moods = place.mood.length
+    ? place.mood
+    : [];
+
+  const tags = [...new Set([
+    ...categories,
+    ...moods
+  ])];
 
   modalContent.innerHTML = `
-    <div class="modal-hero"></div>
+    <div
+      class="modal-hero"
+      role="img"
+      aria-label="${escapeHTML(
+        place.image
+          ? `Image of ${place.name}`
+          : `No image available for ${place.name}`
+      )}"
+    ></div>
 
     <div class="modal-body">
 
-      <p class="eyebrow">${escapeHTML(place.region)}</p>
-
-      <h2 id="modalTitle">${escapeHTML(place.name)}</h2>
-
-      <p>${escapeHTML(place.country)}</p>
-
-      <p>${escapeHTML(place.description)}</p>
-
-      <div class="modal-tags">
-        ${place.category.map(category => `
-          <span>${escapeHTML(category)}</span>
-        `).join("")}
-      </div>
-
-      <p>
-        <strong>Experience cost:</strong>
-        ${money(place)}.
+      <p class="eyebrow">
+        ${escapeHTML(place.region || "Destination")}
       </p>
+
+      <h2 id="modalTitle">
+        ${escapeHTML(place.name)}
+      </h2>
+
+      <p class="modal-location">
+        ${escapeHTML(place.country)}
+      </p>
+
+      <section class="destination-detail-section">
+        <h3>About this destination</h3>
+
+        <p>
+          ${escapeHTML(
+            place.description ||
+            "A detailed description has not been provided for this destination yet."
+          )}
+        </p>
+      </section>
+
+      ${
+        tags.length
+          ? `
+            <section class="destination-detail-section">
+              <h3>Experience categories</h3>
+
+              <div class="modal-tags">
+                ${tags.map(tag => `
+                  <span>${escapeHTML(formatLabel(tag))}</span>
+                `).join("")}
+              </div>
+            </section>
+          `
+          : ""
+      }
+
+      <section class="destination-detail-section">
+        <h3>Planning information</h3>
+
+        <div class="destination-detail-info">
+
+          <div class="destination-info-item">
+            <strong>Estimated time</strong>
+
+            <span>
+              ${
+                place.hours !== null
+                  ? `${escapeHTML(place.hours)} hours`
+                  : "Not provided"
+              }
+            </span>
+          </div>
+
+          <div class="destination-info-item">
+            <strong>Experience cost</strong>
+
+            <span>${escapeHTML(money(place))}</span>
+          </div>
+
+          <div class="destination-info-item">
+            <strong>Best season</strong>
+
+            <span>
+              ${escapeHTML(place.bestSeason || "Not provided")}
+            </span>
+          </div>
+
+        </div>
+      </section>
 
       ${
         price
           ? `
-            <p>
-              <strong>Price source:</strong>
+            <section class="destination-detail-section">
+              <h3>Price information</h3>
+
+              <p>
+                This price is marked as verified in the destination
+                information currently published on ANYWHERE.
+              </p>
+
               <a
                 href="${escapeHTML(price.source)}"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View provider source
+                View price source ↗
               </a>
-            </p>
+            </section>
           `
           : `
-            <p>
-              No verified price is currently available.
-              Check the official provider for current prices.
-            </p>
+            <section class="destination-detail-section">
+              <h3>Price information</h3>
+
+              <p>
+                A verified price is not currently available.
+                Check with the official provider before making
+                travel or booking decisions.
+              </p>
+            </section>
           `
-      }
-
-      <p>
-        <strong>Estimated time:</strong>
-        ${place.hours !== null
-          ? `${place.hours} hours`
-          : "Not provided"}
-      </p>
-
-      ${
-        place.bestSeason
-          ? `<p><strong>Best season:</strong> ${escapeHTML(place.bestSeason)}</p>`
-          : ""
       }
 
       ${
         place.tip
-          ? `<p><strong>Travel tip:</strong> ${escapeHTML(place.tip)}</p>`
+          ? `
+            <section class="destination-detail-section">
+              <h3>Travel tip</h3>
+
+              <p>${escapeHTML(place.tip)}</p>
+            </section>
+          `
           : ""
       }
 
@@ -891,15 +1051,17 @@ function openDetail(id) {
           class="btn btn-teal"
           type="button"
           data-save="${escapeHTML(place.id)}"
-          aria-pressed="${savedIds.has(place.id)}"
+          aria-pressed="${isSaved}"
         >
-          ${savedIds.has(place.id) ? "Remove saved" : "Save destination"}
+          ${isSaved ? "Remove saved" : "Save destination"}
         </button>
 
         <button
           class="btn btn-dark"
           type="button"
-          data-plan-destination="${escapeHTML(`${place.name}, ${place.country}`)}"
+          data-plan-destination="${escapeHTML(
+            `${place.name}, ${place.country}`
+          )}"
         >
           Search flights to this destination ↗
         </button>
@@ -915,6 +1077,7 @@ function openDetail(id) {
   );
 
   backdrop.classList.remove("hidden");
+
   backdrop.setAttribute("aria-hidden", "false");
 
   document.body.style.overflow = "hidden";
@@ -925,9 +1088,12 @@ function openDetail(id) {
 function closeDetail() {
   const backdrop = $("#modalBackdrop");
 
-  if (!backdrop || backdrop.classList.contains("hidden")) return;
+  if (!backdrop || backdrop.classList.contains("hidden")) {
+    return;
+  }
 
   backdrop.classList.add("hidden");
+
   backdrop.setAttribute("aria-hidden", "true");
 
   document.body.style.overflow = "";
@@ -972,11 +1138,21 @@ function plannerSubmit(event) {
     $("#plannerLocation")?.value || ""
   ).trim().toLowerCase();
 
-  const time = safeNumber($("#plannerTime")?.value, 48);
-  const budget = safeNumber($("#plannerBudget")?.value, null);
+  const time = safeNumber(
+    $("#plannerTime")?.value,
+    48
+  );
+
+  const budget = safeNumber(
+    $("#plannerBudget")?.value,
+    null
+  );
+
   const mood = $("#plannerMood")?.value || "any";
 
-  const words = location.split(/[\s,]+/).filter(Boolean);
+  const words = location
+    .split(/[\s,]+/)
+    .filter(Boolean);
 
   const relevantPlaces = places.filter(place => {
     const text = `
@@ -986,7 +1162,8 @@ function plannerSubmit(event) {
     `.toLowerCase();
 
     const matchesLocation =
-      !words.length || words.every(word => text.includes(word));
+      !words.length ||
+      words.every(word => text.includes(word));
 
     const matchesMood =
       mood === "any" ||
@@ -1000,7 +1177,11 @@ function plannerSubmit(event) {
         place.hours <= time
       );
 
-    return matchesLocation && matchesMood && matchesTime;
+    return (
+      matchesLocation &&
+      matchesMood &&
+      matchesTime
+    );
   });
 
   const matches = relevantPlaces.filter(place => {
@@ -1014,42 +1195,56 @@ function plannerSubmit(event) {
   });
 
   const panel = $("#plannerResults");
+
   if (!panel) return;
 
   panel.innerHTML = `
     <h3>
-      ${budget === null
-        ? "Your suggested experiences"
-        : "Experiences matching your budget"}
+      ${
+        budget === null
+          ? "Your suggested experiences"
+          : "Experiences matching your budget"
+      }
     </h3>
 
     <p class="muted">
       Budget comparisons only use verified USD prices.
-      Destinations without verified prices are not treated as budget matches.
+      Destinations without verified prices are not treated as
+      budget matches.
     </p>
 
     <div class="planner-result-list">
+
       ${
         matches.length
           ? matches.slice(0, 3).map(place => `
               <div class="planner-mini">
+
                 <b>${escapeHTML(place.name)}</b>
+
                 <p>${escapeHTML(place.country)}</p>
-                <p>${money(place)}</p>
+
+                <p>${escapeHTML(money(place))}</p>
+
                 <button
                   class="card-open"
                   type="button"
                   data-open="${escapeHTML(place.id)}"
-                >View details ↗</button>
+                >
+                  View details ↗
+                </button>
+
               </div>
             `).join("")
           : `
             <p>
-              No destinations with verified prices matched these preferences.
+              No destinations matched these preferences using
+              the available published information.
               Try removing the budget limit or changing your location.
             </p>
           `
       }
+
     </div>
   `;
 
@@ -1067,20 +1262,37 @@ function plannerSubmit(event) {
 
 function showDailyDiscovery() {
   if (!places.length) {
-    setText("#dailyName", "Discover somewhere new");
+    setText(
+      "#dailyName",
+      "Discover somewhere new"
+    );
 
     setText(
       "#dailyDescription",
       "New destinations will appear here when they are published."
     );
 
-    setBackgroundImage($(".daily-image"), "");
+    setBackgroundImage(
+      $(".daily-image"),
+      ""
+    );
+
+    const dailyCard = $("#dailyCard");
+
+    if (dailyCard) {
+      delete dailyCard.dataset.destination;
+    }
 
     return;
   }
 
-  const dayNumber = Math.floor(Date.now() / 86400000);
-  const place = places[dayNumber % places.length];
+  const dayNumber = Math.floor(
+    Date.now() / 86400000
+  );
+
+  const place = places[
+    dayNumber % places.length
+  ];
 
   setText("#dailyName", place.name);
 
@@ -1089,7 +1301,10 @@ function showDailyDiscovery() {
     `${place.country} — ${place.description}`
   );
 
-  setBackgroundImage($(".daily-image"), place.image);
+  setBackgroundImage(
+    $(".daily-image"),
+    place.image
+  );
 
   const dailyCard = $("#dailyCard");
 
@@ -1110,19 +1325,26 @@ async function newsletterSubmit(event) {
   const message = $("#newsletterMessage");
   const button = form?.querySelector("button");
 
-  if (!form || !emailInput || !message || !button) return;
+  if (!form || !emailInput || !message || !button) {
+    return;
+  }
 
-  const email = emailInput.value.trim().toLowerCase();
+  const email = emailInput.value
+    .trim()
+    .toLowerCase();
 
   const validEmail =
     /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email);
 
   if (!validEmail || email.length > 254) {
-    message.textContent = "Please enter a valid email address.";
+    message.textContent =
+      "Please enter a valid email address.";
+
     return;
   }
 
   button.disabled = true;
+
   message.textContent = "Submitting...";
 
   try {
@@ -1131,7 +1353,9 @@ async function newsletterSubmit(event) {
       createdAt: serverTimestamp()
     });
 
-    message.textContent = "Thank you for subscribing!";
+    message.textContent =
+      "Thank you for subscribing!";
+
     form.reset();
 
   } catch (error) {
@@ -1156,8 +1380,14 @@ function closeNavigation() {
   if (!nav || !button) return;
 
   nav.classList.remove("is-open");
+
   button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-label", "Open navigation menu");
+
+  button.setAttribute(
+    "aria-label",
+    "Open navigation menu"
+  );
+
   button.textContent = "☰";
 }
 
@@ -1172,11 +1402,16 @@ function setupNavigation() {
   button.addEventListener("click", () => {
     const isOpen = nav.classList.toggle("is-open");
 
-    button.setAttribute("aria-expanded", String(isOpen));
+    button.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
 
     button.setAttribute(
       "aria-label",
-      isOpen ? "Close navigation menu" : "Open navigation menu"
+      isOpen
+        ? "Close navigation menu"
+        : "Open navigation menu"
     );
 
     button.textContent = isOpen ? "×" : "☰";
@@ -1194,7 +1429,9 @@ function setupNavigation() {
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 760) closeNavigation();
+    if (window.innerWidth > 760) {
+      closeNavigation();
+    }
   });
 }
 
@@ -1218,7 +1455,9 @@ $("#searchForm")?.addEventListener("submit", event => {
 
   render();
 
-  $("#explore")?.scrollIntoView({ behavior: "smooth" });
+  $("#explore")?.scrollIntoView({
+    behavior: "smooth"
+  });
 });
 
 $("#searchInput")?.addEventListener("input", () => {
@@ -1232,33 +1471,71 @@ $("#searchInput")?.addEventListener("input", () => {
   "timeFilter",
   "regionFilter"
 ].forEach(id => {
-  document.getElementById(id)?.addEventListener("change", () => {
-    showingSaved = false;
-    render();
-  });
+  document.getElementById(id)?.addEventListener(
+    "change",
+    () => {
+      showingSaved = false;
+      render();
+    }
+  );
 });
 
-$("#clearFilters")?.addEventListener("click", resetFilters);
-$("#emptyReset")?.addEventListener("click", resetFilters);
-$("#savedNav")?.addEventListener("click", showSaved);
-$("#heroSurprise")?.addEventListener("click", surprise);
-$("#surpriseButton")?.addEventListener("click", surprise);
+$("#clearFilters")?.addEventListener(
+  "click",
+  resetFilters
+);
 
-$("#plannerForm")?.addEventListener("submit", plannerSubmit);
-$("#newsletterForm")?.addEventListener("submit", newsletterSubmit);
+$("#emptyReset")?.addEventListener(
+  "click",
+  resetFilters
+);
+
+$("#savedNav")?.addEventListener(
+  "click",
+  showSaved
+);
+
+$("#heroSurprise")?.addEventListener(
+  "click",
+  surprise
+);
+
+$("#surpriseButton")?.addEventListener(
+  "click",
+  surprise
+);
+
+$("#plannerForm")?.addEventListener(
+  "submit",
+  plannerSubmit
+);
+
+$("#newsletterForm")?.addEventListener(
+  "submit",
+  newsletterSubmit
+);
 
 $("#dailyButton")?.addEventListener("click", () => {
   const id = $("#dailyCard")?.dataset.destination;
-  if (id) openDetail(id);
-});
 
-$("#modalClose")?.addEventListener("click", closeDetail);
-
-$("#modalBackdrop")?.addEventListener("click", event => {
-  if (event.target === $("#modalBackdrop")) {
-    closeDetail();
+  if (id) {
+    openDetail(id);
   }
 });
+
+$("#modalClose")?.addEventListener(
+  "click",
+  closeDetail
+);
+
+$("#modalBackdrop")?.addEventListener(
+  "click",
+  event => {
+    if (event.target === $("#modalBackdrop")) {
+      closeDetail();
+    }
+  }
+);
 
 // ======================================
 // GLOBAL BUTTON ACTIONS
@@ -1266,6 +1543,7 @@ $("#modalBackdrop")?.addEventListener("click", event => {
 
 document.addEventListener("click", event => {
   const target = event.target.closest("button");
+
   if (!target) return;
 
   const saveId = target.dataset.save;
@@ -1294,12 +1572,18 @@ document.addEventListener("click", event => {
     $("#savedNav")?.classList.remove("active");
 
     document.querySelectorAll(".mood-card").forEach(card => {
-      card.classList.toggle("selected", card.dataset.mood === mood);
+      card.classList.toggle(
+        "selected",
+        card.dataset.mood === mood
+      );
     });
 
     render();
 
-    $("#explore")?.scrollIntoView({ behavior: "smooth" });
+    $("#explore")?.scrollIntoView({
+      behavior: "smooth"
+    });
+
     return;
   }
 
@@ -1310,14 +1594,28 @@ document.addEventListener("click", event => {
     const time = $("#timeFilter");
     const category = $("#categoryFilter");
 
-    if (quick === "free" && budget) budget.value = "0";
-    if (quick === "weekend" && time) time.value = "48";
-    if (quick === "nature" && category) category.value = "nature";
-    if (quick === "culture" && category) category.value = "culture";
+    if (quick === "free" && budget) {
+      budget.value = "0";
+    }
+
+    if (quick === "weekend" && time) {
+      time.value = "48";
+    }
+
+    if (quick === "nature" && category) {
+      category.value = "nature";
+    }
+
+    if (quick === "culture" && category) {
+      category.value = "culture";
+    }
 
     render();
 
-    $("#explore")?.scrollIntoView({ behavior: "smooth" });
+    $("#explore")?.scrollIntoView({
+      behavior: "smooth"
+    });
+
     return;
   }
 
@@ -1330,7 +1628,9 @@ document.addEventListener("click", event => {
       destinationInput.value = planDestination;
     }
 
-    $("#travelSearch")?.scrollIntoView({ behavior: "smooth" });
+    $("#travelSearch")?.scrollIntoView({
+      behavior: "smooth"
+    });
 
     showToast(
       "Enter your airport codes and travel dates to search."
@@ -1344,7 +1644,9 @@ document.addEventListener("click", event => {
 
 onAuthStateChanged(auth, async user => {
   authVersion++;
+
   currentUser = user || null;
+
   await refreshSaved();
 });
 
@@ -1352,7 +1654,10 @@ onAuthStateChanged(auth, async user => {
 // START APPLICATION
 // ======================================
 
-setText("#year", new Date().getFullYear());
+setText(
+  "#year",
+  new Date().getFullYear()
+);
 
 setupNavigation();
 

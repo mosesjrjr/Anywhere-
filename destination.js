@@ -14,7 +14,7 @@ import {
 } from "./firebase.js";
 
 // ======================================
-// DESTINATIONS DATABASE
+// ANYWHERE — DESTINATIONS DATABASE
 // ======================================
 
 const destinationsCollection = collection(db, "destinations");
@@ -32,7 +32,71 @@ function hasField(data, field) {
   return Object.prototype.hasOwnProperty.call(data, field);
 }
 
+function normalizeArray(value) {
+  if (Array.isArray(value)) return value;
+
+  if (typeof value === "string" && value.trim()) {
+    return value.split(",").map(item => item.trim());
+  }
+
+  return [];
+}
+
+function validateCategories(value, fieldName) {
+  const values = normalizeArray(value);
+
+  if (
+    !values.every(value =>
+      typeof value === "string" &&
+      allowedCategories.includes(value)
+    )
+  ) {
+    throw new Error(
+      `Invalid destination ${fieldName}.`
+    );
+  }
+
+  return [...new Set(values)];
+}
+
+function validateHttpsUrl(value, errorMessage) {
+  let parsed;
+
+  try {
+    parsed = new URL(String(value || "").trim());
+  } catch {
+    throw new Error(errorMessage);
+  }
+
+  if (parsed.protocol !== "https:") {
+    throw new Error(errorMessage);
+  }
+
+  return parsed.href;
+}
+
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
+// ======================================
+// CLEAN AND VALIDATE DESTINATION
+// ======================================
+
 function cleanDestination(data, partial = false) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid destination information.");
+  }
+
   const result = {};
 
   // ======================================
@@ -51,7 +115,17 @@ function cleanDestination(data, partial = false) {
   for (const field of textFields) {
     if (partial && !hasField(data, field)) continue;
 
-    result[field] = String(data[field] || "").trim();
+    const value = String(data[field] ?? "").trim();
+
+    if (
+      ["name", "country", "region", "description"].includes(field) &&
+      !value &&
+      !partial
+    ) {
+      throw new Error(`${field} is required.`);
+    }
+
+    result[field] = value;
   }
 
   // ======================================
@@ -59,64 +133,51 @@ function cleanDestination(data, partial = false) {
   // ======================================
 
   if (!partial || hasField(data, "image_url")) {
-    const image = String(data.image_url || "").trim();
-
-    if (image) {
-      let parsed;
-
-      try {
-        parsed = new URL(image);
-      } catch {
-        throw new Error("Enter a valid image URL.");
-      }
-
-      if (parsed.protocol !== "https:") {
-        throw new Error("Image URLs must use HTTPS.");
-      }
-
-      result.image_url = parsed.href;
-    } else {
-      throw new Error("An image URL is required.");
-    }
+    result.image_url = validateHttpsUrl(
+      data.image_url,
+      "Enter a valid HTTPS image URL."
+    );
   }
 
   // ======================================
-  // CATEGORIES AND MOODS
+  // CATEGORIES
+  // Supports old and new admin field names
   // ======================================
 
-  for (const field of ["category", "mood"]) {
-    if (partial && !hasField(data, field)) continue;
+  const categoryField = hasField(data, "categories")
+    ? "categories"
+    : "category";
 
-    const values = Array.isArray(data[field])
-      ? data[field]
-      : [];
-
-    if (
-      !values.every(value =>
-        typeof value === "string" &&
-        allowedCategories.includes(value)
-      )
-    ) {
-      throw new Error(
-        "Invalid destination category or mood."
-      );
-    }
-
-    result[field] = [...new Set(values)];
+  if (!partial || hasField(data, "categories") || hasField(data, "category")) {
+    result.categories = validateCategories(
+      data[categoryField],
+      "categories"
+    );
   }
 
   // ======================================
-  // ESTIMATED EXPERIENCE DURATION
+  // MOODS
+  // ======================================
+
+  const moodField = hasField(data, "moods")
+    ? "moods"
+    : "mood";
+
+  if (!partial || hasField(data, "moods") || hasField(data, "mood")) {
+    result.moods = validateCategories(
+      data[moodField],
+      "moods"
+    );
+  }
+
+  // ======================================
+  // EXPERIENCE DURATION
   // ======================================
 
   if (!partial || hasField(data, "estimated_hours")) {
     const raw = data.estimated_hours;
 
-    if (
-      raw === "" ||
-      raw === null ||
-      raw === undefined
-    ) {
+    if (raw === "" || raw === null || raw === undefined) {
       result.estimated_hours = null;
     } else {
       const number = Number(raw);
@@ -139,25 +200,31 @@ function cleanDestination(data, partial = false) {
   // VERIFIED PRICE INFORMATION
   // ======================================
 
-  if (
-    !partial ||
-    hasField(data, "price_verified") ||
-    hasField(data, "price_amount") ||
-    hasField(data, "price_currency") ||
-    hasField(data, "price_source_url") ||
-    hasField(data, "price_checked_at")
-  ) {
+  const priceFields = [
+    "price_verified",
+    "price_amount",
+    "price_currency",
+    "price_source_url",
+    "price_checked_at"
+  ];
+
+  const priceChanged = priceFields.some(field =>
+    hasField(data, field)
+  );
+
+  if (!partial || priceChanged) {
     const verified = data.price_verified === true;
 
     result.price_verified = verified;
 
     if (verified) {
-      const amount = Number(data.price_amount);
+      const rawAmount = data.price_amount;
+      const amount = Number(rawAmount);
 
       if (
-        data.price_amount === "" ||
-        data.price_amount === null ||
-        data.price_amount === undefined ||
+        rawAmount === "" ||
+        rawAmount === null ||
+        rawAmount === undefined ||
         !Number.isFinite(amount) ||
         amount < 0
       ) {
@@ -176,32 +243,16 @@ function cleanDestination(data, partial = false) {
         );
       }
 
-      let source;
-
-      try {
-        source = new URL(
-          String(data.price_source_url || "").trim()
-        );
-      } catch {
-        throw new Error(
-          "A valid price source URL is required."
-        );
-      }
-
-      if (source.protocol !== "https:") {
-        throw new Error(
-          "The price source must use HTTPS."
-        );
-      }
+      const source = validateHttpsUrl(
+        data.price_source_url,
+        "A valid HTTPS price source URL is required."
+      );
 
       const checkedAt = String(
         data.price_checked_at || ""
       ).trim();
 
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(checkedAt) ||
-        Number.isNaN(Date.parse(`${checkedAt}T00:00:00Z`))
-      ) {
+      if (!isValidDate(checkedAt)) {
         throw new Error(
           "Enter the date the price was checked (YYYY-MM-DD)."
         );
@@ -209,9 +260,8 @@ function cleanDestination(data, partial = false) {
 
       result.price_amount = amount;
       result.price_currency = currency;
-      result.price_source_url = source.href;
+      result.price_source_url = source;
       result.price_checked_at = checkedAt;
-
     } else {
       result.price_verified = false;
     }
@@ -232,22 +282,11 @@ function cleanDestination(data, partial = false) {
   }
 
   // ======================================
-  // REQUIRED DESTINATION INFORMATION
+  // REQUIRED INFORMATION
   // ======================================
 
   if (!partial) {
-    if (
-      !result.name ||
-      !result.country ||
-      !result.region ||
-      !result.description
-    ) {
-      throw new Error(
-        "Name, country, region and description are required."
-      );
-    }
-
-    if (!result.category.length) {
+    if (!result.categories.length) {
       throw new Error(
         "Select at least one destination category."
       );
@@ -281,7 +320,9 @@ export async function getDestinations() {
 
 export async function getDestination(id) {
   if (!id || typeof id !== "string") {
-    throw new Error("A valid destination ID is required.");
+    throw new Error(
+      "A valid destination ID is required."
+    );
   }
 
   const destinationRef = doc(
@@ -327,13 +368,17 @@ export async function addDestination(data) {
 
 export async function updateDestination(id, data) {
   if (!id || typeof id !== "string") {
-    throw new Error("A valid destination ID is required.");
+    throw new Error(
+      "A valid destination ID is required."
+    );
   }
 
   const allowedFields = cleanDestination(data, true);
 
   if (!Object.keys(allowedFields).length) {
-    throw new Error("There is nothing to update.");
+    throw new Error(
+      "There is nothing to update."
+    );
   }
 
   await updateDoc(
@@ -353,7 +398,9 @@ export async function updateDestination(id, data) {
 
 export async function deleteDestination(id) {
   if (!id || typeof id !== "string") {
-    throw new Error("A valid destination ID is required.");
+    throw new Error(
+      "A valid destination ID is required."
+    );
   }
 
   await deleteDoc(
