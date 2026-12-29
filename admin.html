@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,6 +48,7 @@
     .admin-form textarea,
     .admin-form select {
       width: 100%;
+      box-sizing: border-box;
       padding: 13px;
       border: 1px solid #ddd;
       border-radius: 8px;
@@ -63,6 +63,40 @@
 
     .admin-form .wide {
       grid-column: 1 / -1;
+    }
+
+    .admin-section-title {
+      grid-column: 1 / -1;
+      margin: 12px 0 0;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    .admin-help {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #666;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .price-verification {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      background: #f5f8f9;
+      border-radius: 8px;
+    }
+
+    .price-verification input {
+      width: auto;
+      margin-top: 4px;
+    }
+
+    .price-verification label {
+      line-height: 1.5;
     }
 
     .admin-button {
@@ -115,7 +149,10 @@
       }
 
       .admin-form textarea,
-      .admin-form .wide {
+      .admin-form .wide,
+      .admin-section-title,
+      .admin-help,
+      .price-verification {
         grid-column: auto;
       }
 
@@ -177,6 +214,7 @@
         <input
           id="category"
           placeholder="Categories: nature, culture, food, adventure, relax, unique"
+          required
         >
 
         <input
@@ -185,18 +223,10 @@
         >
 
         <input
-          id="estimated_price"
-          type="number"
-          min="0"
-          step="1"
-          value="0"
-          placeholder="Estimated price in USD"
-        >
-
-        <input
           id="estimated_hours"
           type="number"
           min="1"
+          max="720"
           step="1"
           value="3"
           required
@@ -208,23 +238,77 @@
           placeholder="Best season"
         >
 
-        <select id="published">
-          <option value="false">Save as draft</option>
-          <option value="true">Publish destination</option>
-        </select>
-
         <textarea
           id="description"
-          placeholder="Destination description"
+          placeholder="Write an original, useful destination description"
           required
           maxlength="2000"
         ></textarea>
 
         <textarea
           id="travel_tip"
-          placeholder="Travel tip"
+          placeholder="Useful travel tip"
           maxlength="1000"
         ></textarea>
+
+        <h3 class="admin-section-title">Price information</h3>
+
+        <p class="admin-help">
+          Only enter a price after checking a reliable, current source.
+          If you cannot verify the price, leave these fields empty.
+        </p>
+
+        <input
+          id="price_amount"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Verified price amount"
+        >
+
+        <input
+          id="price_currency"
+          type="text"
+          maxlength="3"
+          placeholder="Currency code, e.g. NGN, USD, GBP"
+        >
+
+        <input
+          id="price_source_url"
+          class="wide"
+          type="url"
+          placeholder="HTTPS link to the official price source"
+        >
+
+        <label class="admin-help" for="price_checked_at">
+          Date you checked the price
+        </label>
+
+        <input
+          id="price_checked_at"
+          type="date"
+        >
+
+        <div class="price-verification">
+          <input
+            id="price_verified"
+            type="checkbox"
+          >
+
+          <label for="price_verified">
+            I have checked this price against the source link and confirmed
+            that the amount and currency are correct.
+          </label>
+        </div>
+
+        <p class="admin-help">
+          Do not tick this box for estimated, guessed or outdated prices.
+        </p>
+
+        <select id="published" class="wide">
+          <option value="false">Save as draft</option>
+          <option value="true">Publish destination</option>
+        </select>
 
         <button
           class="admin-button wide"

@@ -1,4 +1,3 @@
-
 import {
   auth,
   db,
@@ -28,6 +27,9 @@ function showMessage(message, isError = false) {
 }
 
 function readForm() {
+  const priceAmount =
+    document.getElementById("price_amount").value.trim();
+
   return {
     name: document.getElementById("name").value.trim(),
     country: document.getElementById("country").value.trim(),
@@ -35,28 +37,54 @@ function readForm() {
     image_url: document.getElementById("image_url").value.trim(),
 
     category: document.getElementById("category").value
-      .split(",").map(x => x.trim().toLowerCase()).filter(Boolean),
+      .split(",")
+      .map(x => x.trim().toLowerCase())
+      .filter(Boolean),
 
     mood: document.getElementById("mood").value
-      .split(",").map(x => x.trim().toLowerCase()).filter(Boolean),
-
-    estimated_price: Number(
-      document.getElementById("estimated_price").value || 0
-    ),
+      .split(",")
+      .map(x => x.trim().toLowerCase())
+      .filter(Boolean),
 
     estimated_hours: Number(
       document.getElementById("estimated_hours").value || 3
     ),
 
-    best_season: document.getElementById("best_season").value.trim(),
+    price_verified:
+      document.getElementById("price_verified").checked,
+
+    price_amount:
+      priceAmount === "" ? null : Number(priceAmount),
+
+    price_currency:
+      document.getElementById("price_currency").value.trim().toUpperCase(),
+
+    price_source_url:
+      document.getElementById("price_source_url").value.trim(),
+
+    price_checked_at:
+      document.getElementById("price_checked_at").value,
+
+    best_season:
+      document.getElementById("best_season").value.trim(),
 
     published:
       document.getElementById("published").value === "true",
 
-    description: document.getElementById("description").value.trim(),
+    description:
+      document.getElementById("description").value.trim(),
 
-    travel_tip: document.getElementById("travel_tip").value.trim()
+    travel_tip:
+      document.getElementById("travel_tip").value.trim()
   };
+}
+
+function resetFormDefaults() {
+  destinationForm.reset();
+
+  document.getElementById("estimated_hours").value = "3";
+  document.getElementById("published").value = "false";
+  document.getElementById("price_verified").checked = false;
 }
 
 function createDestinationRow(destination) {
@@ -69,6 +97,7 @@ function createDestinationRow(destination) {
   name.textContent = destination.name || "Unnamed destination";
 
   const details = document.createElement("p");
+
   details.textContent =
     `${destination.country || ""} · ${
       destination.published ? "Published" : "Draft"
@@ -81,6 +110,7 @@ function createDestinationRow(destination) {
 
   const publishButton = document.createElement("button");
   publishButton.type = "button";
+
   publishButton.textContent = destination.published
     ? "Unpublish"
     : "Publish";
@@ -97,7 +127,11 @@ function createDestinationRow(destination) {
       await loadDestinationList();
 
     } catch (error) {
-      showMessage(error.message || "Could not update destination.", true);
+      showMessage(
+        error.message || "Could not update destination.",
+        true
+      );
+
       publishButton.disabled = false;
     }
   });
@@ -113,11 +147,16 @@ function createDestinationRow(destination) {
 
     try {
       await deleteDestination(destination.id);
+
       showMessage("Destination deleted.");
       await loadDestinationList();
 
     } catch (error) {
-      showMessage(error.message || "Could not delete destination.", true);
+      showMessage(
+        error.message || "Could not delete destination.",
+        true
+      );
+
       deleteButton.disabled = false;
     }
   });
@@ -146,11 +185,14 @@ async function loadDestinationList() {
     if (destinations.length === 0) {
       destinationList.textContent =
         "No destinations have been added yet.";
+
       return;
     }
 
     destinations.sort((a, b) =>
-      String(a.name || "").localeCompare(String(b.name || ""))
+      String(a.name || "").localeCompare(
+        String(b.name || "")
+      )
     );
 
     destinations.forEach(destination => {
@@ -161,6 +203,7 @@ async function loadDestinationList() {
 
   } catch (error) {
     console.error(error);
+
     destinationList.textContent =
       "Could not load destinations. Check your connection and permissions.";
   }
@@ -170,7 +213,11 @@ destinationForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!adminReady || !currentAdmin) {
-    showMessage("Administrator access is required.", true);
+    showMessage(
+      "Administrator access is required.",
+      true
+    );
+
     return;
   }
 
@@ -182,20 +229,23 @@ destinationForm.addEventListener("submit", async event => {
   button.textContent = "Adding destination...";
 
   try {
-    await addDestination(readForm());
+    const destinationData = readForm();
 
-    destinationForm.reset();
+    await addDestination(destinationData);
 
-    document.getElementById("estimated_price").value = "0";
-    document.getElementById("estimated_hours").value = "3";
-    document.getElementById("published").value = "false";
+    resetFormDefaults();
 
     showMessage("Destination added successfully.");
+
     await loadDestinationList();
 
   } catch (error) {
     console.error(error);
-    showMessage(error.message || "Could not add destination.", true);
+
+    showMessage(
+      error.message || "Could not add destination.",
+      true
+    );
 
   } finally {
     button.disabled = false;
@@ -217,9 +267,13 @@ onAuthStateChanged(auth, async user => {
       doc(db, "users", user.uid)
     );
 
-    if (!profile.exists() || profile.data().role !== "admin") {
+    if (
+      !profile.exists() ||
+      profile.data().role !== "admin"
+    ) {
       document.querySelector(".admin-page").textContent =
         "Access denied. This account does not have administrator permission.";
+
       return;
     }
 

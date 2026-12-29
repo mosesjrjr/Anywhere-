@@ -4,7 +4,7 @@ import {
   db,
   doc,
   getDoc,
-  updateDoc,
+  setDoc,
   serverTimestamp,
   onAuthStateChanged
 } from "./firebase.js";
@@ -13,6 +13,9 @@ const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let selectedLocation = null;
+let authVersion = 0;
+let detectingLocation = false;
+let savingLocation = false;
 
 function setMessage(message, error = false) {
   const element = $("locationMessage");
@@ -22,11 +25,15 @@ function setMessage(message, error = false) {
   element.style.color = error ? "#b42318" : "#718091";
 }
 
+function cleanText(value) {
+  return String(value || "").trim();
+}
+
 function showLocation(location) {
   selectedLocation = {
-    city: String(location.city || "").trim(),
-    region: String(location.region || "").trim(),
-    country: String(location.country || "").trim(),
+    city: cleanText(location.city),
+    region: cleanText(location.region),
+    country: cleanText(location.country),
     permission: Boolean(location.permission)
   };
 
@@ -36,25 +43,43 @@ function showLocation(location) {
     selectedLocation.country
   ].filter(Boolean).join(", ");
 
-  $("locationName").textContent = name;
-  $("locationResult").hidden = false;
+  const nameElement = $("locationName");
+  const resultElement = $("locationResult");
+  const saveButton = $("saveLocationButton");
+
+  if (nameElement) nameElement.textContent = name;
+  if (resultElement) resultElement.hidden = false;
+
+  if (saveButton) {
+    saveButton.disabled = !currentUser || savingLocation;
+    saveButton.textContent = "Save starting location";
+  }
 
   setMessage("Your starting location is ready.");
 }
 
+// ======================================
+// MANUAL LOCATION
+// ======================================
+
 function readManualLocation() {
-  const city = $("locationCity").value.trim();
-  const country = $("locationCountry").value.trim();
+  const city = cleanText($("locationCity")?.value);
+  const country = cleanText($("locationCountry")?.value);
 
   if (!city || !country) {
     setMessage("Please enter both your city and country.", true);
     return;
   }
 
+  if (city.length > 100 || country.length > 100) {
+    setMessage("Location details must be 100 characters or fewer.", true);
+    return;
+  }
+
   showLocation({
     city,
-    region: "",
     country,
+    region: "",
     permission: false
   });
 }
@@ -64,23 +89,31 @@ function readManualLocation() {
 // ======================================
 
 async function detectLocation() {
+  if (detectingLocation) return;
+
   if (!navigator.geolocation) {
-    setMessage("Your browser does not support location detection.", true);
+    setMessage(
+      "Your browser does not support location detection.",
+      true
+    );
     return;
   }
 
   const button = $("detectLocationButton");
+  if (!button) return;
 
+  detectingLocation = true;
   button.disabled = true;
   button.textContent = "Detecting location...";
+
   setMessage("Please allow location access in your browser.");
 
   navigator.geolocation.getCurrentPosition(
     async position => {
       try {
-        const { latitude, longitude } = position.coords;
-
         setMessage("Identifying your city and country...");
+
+        const { latitude, longitude } = position.coords;
 
         const url = new URL(
           "https://nominatim.openstreetmap.org/reverse"
@@ -95,7 +128,9 @@ async function detectLocation() {
         const response = await fetch(url);
 
         if (!response.ok) {
-          throw new Error("The location service is temporarily unavailable.");
+          throw new Error(
+            "The location service is temporarily unavailable."
+          );
         }
 
         const data = await response.json();
@@ -118,11 +153,16 @@ async function detectLocation() {
         const country = address.country || "";
 
         if (!city && !country) {
-          throw new Error("We couldn't identify your city or country.");
+          throw new Error(
+            "We couldn't identify your location. Please enter it manually."
+          );
         }
 
-        $("locationCity").value = city;
-        $("locationCountry").value = country;
+        const cityInput = $("locationCity");
+        const countryInput = $("locationCountry");
+
+        if (cityInput) cityInput.value = city;
+        if (countryInput) countryInput.value = country;
 
         showLocation({
           city,
@@ -133,11 +173,15 @@ async function detectLocation() {
 
       } catch (error) {
         console.error("Location detection:", error);
+
         setMessage(
-          error.message || "Location detection failed. Enter your location manually.",
+          error.message ||
+          "Location detection failed. Please enter your location manually.",
           true
         );
+
       } finally {
+        detectingLocation = false;
         button.disabled = false;
         button.textContent = "Detect my location";
       }
@@ -151,10 +195,12 @@ async function detectLocation() {
       };
 
       setMessage(
-        messages[error.code] || "Location detection failed.",
+        messages[error.code] ||
+        "Location detection failed.",
         true
       );
 
+      detectingLocation = false;
       button.disabled = false;
       button.textContent = "Detect my location";
     },
@@ -172,6 +218,8 @@ async function detectLocation() {
 // ======================================
 
 async function saveLocation() {
+  if (savingLocation) return;
+
   if (!selectedLocation) {
     setMessage("Detect or enter your location first.", true);
     return;
@@ -179,42 +227,56 @@ async function saveLocation() {
 
   if (!currentUser) {
     setMessage(
-      "Please sign in to save your starting location. Your location is not being saved yet.",
+      "Please sign in to save your starting location.",
       true
     );
     return;
   }
 
   const button = $("saveLocationButton");
+  if (!button) return;
 
+  const user = currentUser;
+
+  savingLocation = true;
   button.disabled = true;
   button.textContent = "Saving...";
 
   try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
+    // Merge prevents existing profile information from being overwritten.
+    await setDoc(
+      doc(db, "users", user.uid),
       {
         locationCity: selectedLocation.city,
         locationRegion: selectedLocation.region,
         locationCountry: selectedLocation.country,
         locationPermission: selectedLocation.permission,
         locationUpdatedAt: serverTimestamp()
-      }
+      },
+      { merge: true }
     );
 
-    setMessage("Your starting location has been saved successfully.");
-    button.textContent = "Location saved";
+    if (currentUser?.uid === user.uid) {
+      setMessage("Your starting location has been saved successfully.");
+      button.textContent = "Location saved";
+    }
 
   } catch (error) {
     console.error("Saving location:", error);
 
     setMessage(
-      "We couldn't save your location. Please try again.",
+      "We couldn't save your location. Please check your connection and try again.",
       true
     );
 
-    button.disabled = false;
     button.textContent = "Save starting location";
+
+  } finally {
+    savingLocation = false;
+
+    if (currentUser?.uid === user.uid) {
+      button.disabled = false;
+    }
   }
 }
 
@@ -222,22 +284,38 @@ async function saveLocation() {
 // LOAD SAVED LOCATION
 // ======================================
 
-async function loadSavedLocation(user) {
-  if (!user) return;
-
+async function loadSavedLocation(user, version) {
   try {
     const snapshot = await getDoc(
       doc(db, "users", user.uid)
     );
 
+    // Ignore outdated account requests.
+    if (
+      authVersion !== version ||
+      currentUser?.uid !== user.uid
+    ) {
+      return;
+    }
+
     if (!snapshot.exists()) return;
 
     const profile = snapshot.data();
 
-    if (!profile.locationCountry && !profile.locationCity) return;
+    if (!profile.locationCountry && !profile.locationCity) {
+      return;
+    }
 
-    $("locationCity").value = profile.locationCity || "";
-    $("locationCountry").value = profile.locationCountry || "";
+    const cityInput = $("locationCity");
+    const countryInput = $("locationCountry");
+
+    if (cityInput) {
+      cityInput.value = profile.locationCity || "";
+    }
+
+    if (countryInput) {
+      countryInput.value = profile.locationCountry || "";
+    }
 
     showLocation({
       city: profile.locationCity,
@@ -250,30 +328,60 @@ async function loadSavedLocation(user) {
 
   } catch (error) {
     console.error("Loading saved location:", error);
+
+    if (
+      authVersion === version &&
+      currentUser?.uid === user.uid
+    ) {
+      setMessage("We couldn't load your saved location.", true);
+    }
   }
 }
 
 // ======================================
-// INITIALISE
+// EVENT LISTENERS
 // ======================================
 
-$("detectLocationButton")?.addEventListener("click", detectLocation);
+$("detectLocationButton")?.addEventListener(
+  "click",
+  detectLocation
+);
 
-$("manualLocationButton")?.addEventListener("click", readManualLocation);
+$("manualLocationButton")?.addEventListener(
+  "click",
+  readManualLocation
+);
 
-$("saveLocationButton")?.addEventListener("click", saveLocation);
+$("saveLocationButton")?.addEventListener(
+  "click",
+  saveLocation
+);
+
+// ======================================
+// AUTHENTICATION
+// ======================================
 
 onAuthStateChanged(auth, async user => {
+  authVersion++;
+  const version = authVersion;
+
   currentUser = user || null;
 
   const button = $("saveLocationButton");
 
   if (button) {
-    button.disabled = false;
+    button.disabled = !user || savingLocation;
     button.textContent = "Save starting location";
   }
 
   if (user) {
-    await loadSavedLocation(user);
+    await loadSavedLocation(user, version);
+  } else {
+    selectedLocation = null;
+
+    const result = $("locationResult");
+    if (result) result.hidden = true;
+
+    setMessage("Sign in to save your starting location.");
   }
 });

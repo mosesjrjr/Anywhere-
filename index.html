@@ -1,20 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Discover extraordinary places and experiences anywhere in the world.">
+
+  <meta name="description" content="Discover destinations around the world with ANYWHERE. Explore travel guides, local experiences, practical travel information and ideas for your next journey.">
+
   <meta name="theme-color" content="#101d2e">
+
+  <meta name="robots" content="index, follow">
 
   <title>ANYWHERE — Discover Your Next Experience</title>
 
-
-<!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3624953957774811"
-     crossorigin="anonymous"></script>
-
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3624953957774811"
+    crossorigin="anonymous"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,8 +23,138 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
-</head>
 
+  <style>
+    .site-header {
+      position: relative;
+    }
+
+    .flight-search-message {
+      margin-top: 18px;
+      line-height: 1.6;
+    }
+
+    .flight-offers {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .flight-offer {
+      padding: 18px;
+      border: 1px solid rgba(16,29,46,.12);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .flight-offer h4 {
+      margin: 0 0 8px;
+    }
+
+    .flight-offer p {
+      margin: 5px 0;
+    }
+
+    .flight-offer-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .travel-search-result {
+      margin-top: 25px;
+    }
+
+    .travel-search-result[hidden],
+    .flight-offers[hidden] {
+      display: none !important;
+    }
+
+    /* TRAVEL JOURNAL */
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .journal-article {
+      background: #f5f7f5;
+      border: 1px solid #e5eae7;
+      border-radius: 12px;
+      padding: 25px;
+    }
+
+    .journal-article h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 23px;
+      line-height: 1.35;
+      color: #101d2e;
+      margin: 12px 0;
+    }
+
+    .journal-article h4 {
+      color: #087e79;
+      font-size: 13px;
+      margin: 23px 0 8px;
+    }
+
+    .journal-article p,
+    .journal-article li {
+      font-size: 13px;
+      line-height: 1.85;
+      color: #53616b;
+    }
+
+    .journal-article ul {
+      padding-left: 19px;
+    }
+
+    .journal-article li {
+      margin-bottom: 7px;
+    }
+
+    .journal-note {
+      margin-top: 25px;
+      padding: 25px;
+      background: #101d2e;
+      border-radius: 12px;
+    }
+
+    .journal-note h3 {
+      color: white;
+      font-family: "Playfair Display", serif;
+    }
+
+    .journal-note p {
+      color: #d5e0e4;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .journal-article a {
+      color: #087e79;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .journal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .journal-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .journal-article {
+        padding: 21px;
+      }
+    }
+  </style>
+</head>
 
 <body>
 
@@ -36,6 +167,8 @@
   <nav class="desktop-nav" id="mainNavigation" aria-label="Main navigation">
     <a href="#explore">Explore</a>
     <a href="#moods">By mood</a>
+    <a href="#travelJournal">Travel Journal</a>
+    <a href="#travelSearch">Find flights</a>
     <a href="#planner">Plan a day</a>
     <a href="#daily">Daily discovery</a>
     <a href="account.html">My Account</a>
@@ -43,12 +176,7 @@
 
   <div class="header-actions">
 
-    <button
-      class="saved-nav"
-      id="savedNav"
-      type="button"
-      aria-label="View saved destinations"
-    >
+    <button class="saved-nav" id="savedNav" type="button" aria-label="View saved destinations">
       ♡ Saved <b id="savedCount">0</b>
     </button>
 
@@ -77,9 +205,7 @@
 
     <div class="hero-content wrap">
 
-      <p class="eyebrow light">
-        YOUR NEXT GREAT STORY STARTS HERE
-      </p>
+      <p class="eyebrow light">YOUR NEXT GREAT STORY STARTS HERE</p>
 
       <h1>
         The world is waiting<br>
@@ -102,9 +228,7 @@
           aria-label="Search destinations"
         >
 
-        <button class="btn btn-teal" type="submit">
-          Explore
-        </button>
+        <button class="btn btn-teal" type="submit">Explore</button>
 
       </form>
 
@@ -112,11 +236,7 @@
 
         <span>✦ Curated inspiration for curious people</span>
 
-        <button
-          class="text-button light"
-          id="heroSurprise"
-          type="button"
-        >
+        <button class="text-button light" id="heroSurprise" type="button">
           Surprise me ↗
         </button>
 
@@ -208,6 +328,7 @@
     <div class="location-panel">
 
       <div class="location-intro">
+
         <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
 
         <h2>Where are you travelling from?</h2>
@@ -216,15 +337,12 @@
           Set your starting city and country so ANYWHERE can
           personalise your travel searches and future cost estimates.
         </p>
+
       </div>
 
       <div class="location-actions">
 
-        <button
-          class="btn btn-teal"
-          id="detectLocationButton"
-          type="button"
-        >
+        <button class="btn btn-teal" id="detectLocationButton" type="button">
           <span aria-hidden="true">⌖</span>
           Detect my location
         </button>
@@ -235,58 +353,33 @@
 
           <label>
             Your city
-            <input
-              type="text"
-              id="locationCity"
-              placeholder="e.g. Port Harcourt"
-              maxlength="100"
-            >
+            <input type="text" id="locationCity" placeholder="e.g. Port Harcourt" maxlength="100">
           </label>
 
           <label>
             Your country
-            <input
-              type="text"
-              id="locationCountry"
-              placeholder="e.g. Nigeria"
-              maxlength="100"
-            >
+            <input type="text" id="locationCountry" placeholder="e.g. Nigeria" maxlength="100">
           </label>
 
         </div>
 
-        <button
-          class="btn btn-dark"
-          id="manualLocationButton"
-          type="button"
-        >
+        <button class="btn btn-dark" id="manualLocationButton" type="button">
           Use this location
         </button>
 
-        <div
-          class="location-result"
-          id="locationResult"
-          hidden
-        >
+        <div class="location-result" id="locationResult" hidden>
+
           <p class="location-result-label">YOUR STARTING LOCATION</p>
 
           <h3 id="locationName"></h3>
 
-          <button
-            class="btn btn-teal"
-            id="saveLocationButton"
-            type="button"
-          >
+          <button class="btn btn-teal" id="saveLocationButton" type="button">
             Save starting location
           </button>
+
         </div>
 
-        <p
-          id="locationMessage"
-          class="location-message"
-          role="status"
-          aria-live="polite"
-        >
+        <p id="locationMessage" class="location-message" role="status" aria-live="polite">
           Your location has not been selected yet.
         </p>
 
@@ -302,71 +395,127 @@
 
   </section>
 
-<section class="section wrap" id="travelSearch">
-  <div class="travel-search-panel">
-    <div class="travel-search-intro">
-      <p class="eyebrow">PLAN YOUR NEXT JOURNEY</p>
-      <h2>Where do you want to go?</h2>
-      <p class="muted">
-        Enter your travel details to prepare your journey.
-      </p>
-    </div>
+  <!-- FLIGHT SEARCH -->
 
-    <form id="travelSearchForm">
-      <div class="travel-search-fields">
-        <label>
-          Destination
-          <input
-            type="text"
-            id="tripDestination"
-            placeholder="e.g. London, United Kingdom"
-            maxlength="120"
-            required
-          >
-        </label>
+  <section class="section wrap" id="travelSearch">
 
-        <label>
-          Departure date
-          <input type="date" id="tripDeparture" required>
-        </label>
+    <div class="travel-search-panel">
 
-        <label>
-          Return date
-          <input type="date" id="tripReturn" required>
-        </label>
+      <div class="travel-search-intro">
 
-        <label>
-          Number of travellers
-          <select id="tripTravellers" required>
-            <option value="1">1 traveller</option>
-            <option value="2">2 travellers</option>
-            <option value="3">3 travellers</option>
-            <option value="4">4 travellers</option>
-            <option value="5">5 travellers</option>
-            <option value="6">6 travellers</option>
-            <option value="7">7 travellers</option>
-            <option value="8">8 travellers</option>
-            <option value="9">9 travellers</option>
-            <option value="10">10 travellers</option>
-          </select>
-        </label>
+        <p class="eyebrow">PLAN YOUR NEXT JOURNEY</p>
+
+        <h2>Where do you want to go?</h2>
+
+        <p class="muted">
+          Enter your departure city, destination and dates to search
+          for available flight offers.
+        </p>
+
       </div>
 
-      <button class="btn btn-teal" type="submit">
-        Prepare my trip
-      </button>
-    </form>
+      <form id="travelSearchForm">
 
-    <div id="travelSearchResult" class="travel-search-result" hidden>
-      <p class="eyebrow">YOUR TRIP DETAILS</p>
-      <h3 id="tripSummaryTitle"></h3>
-      <p id="tripSummaryDetails"></p>
-      <p class="muted">
-        Live flight and hotel prices will be connected in a later stage.
+        <div class="travel-search-fields">
+
+          <label>
+            Destination
+            <input
+              type="text"
+              id="tripDestination"
+              placeholder="e.g. London, United Kingdom"
+              maxlength="120"
+              required
+            >
+          </label>
+
+          <label>
+            Departure airport code
+            <input
+              type="text"
+              id="tripOriginAirport"
+              placeholder="e.g. LOS"
+              minlength="3"
+              maxlength="3"
+              pattern="[A-Za-z]{3}"
+              title="Enter a three-letter airport code"
+              autocomplete="off"
+              required
+            >
+            <small>Example: LOS for Lagos</small>
+          </label>
+
+          <label>
+            Destination airport code
+            <input
+              type="text"
+              id="tripDestinationAirport"
+              placeholder="e.g. LHR"
+              minlength="3"
+              maxlength="3"
+              pattern="[A-Za-z]{3}"
+              title="Enter a three-letter airport code"
+              autocomplete="off"
+              required
+            >
+            <small>Example: LHR for London Heathrow</small>
+          </label>
+
+          <label>
+            Departure date
+            <input type="date" id="tripDeparture" required>
+          </label>
+
+          <label>
+            Return date
+            <input type="date" id="tripReturn" required>
+          </label>
+
+          <label>
+            Number of travellers
+            <select id="tripTravellers" required>
+              <option value="1">1 traveller</option>
+              <option value="2">2 travellers</option>
+              <option value="3">3 travellers</option>
+              <option value="4">4 travellers</option>
+              <option value="5">5 travellers</option>
+              <option value="6">6 travellers</option>
+              <option value="7">7 travellers</option>
+              <option value="8">8 travellers</option>
+              <option value="9">9 travellers</option>
+            </select>
+          </label>
+
+        </div>
+
+        <button class="btn btn-teal" type="submit">
+          Search flights ↗
+        </button>
+
+      </form>
+
+      <div id="travelSearchResult" class="travel-search-result" hidden>
+
+        <p class="eyebrow">YOUR TRIP DETAILS</p>
+
+        <h3 id="tripSummaryTitle"></h3>
+
+        <p id="tripSummaryDetails"></p>
+
+        <p id="flightSearchMessage" class="flight-search-message" role="status" aria-live="polite"></p>
+
+        <div id="flightOffers" class="flight-offers"></div>
+
+      </div>
+
+      <p class="form-hint">
+        Flight availability and prices depend on the airline and provider.
+        Search results are not a confirmed booking.
       </p>
+
     </div>
-  </div>
-</section>
+
+  </section>
 
   <!-- EXPLORE -->
 
@@ -452,19 +601,13 @@
 
       <div class="results-meta">
 
-        <span id="resultsLabel">
-          Discover these experiences
-        </span>
+        <span id="resultsLabel">Discover these experiences</span>
 
         <span id="resultsCount"></span>
 
       </div>
 
-      <div
-        class="destination-grid"
-        id="destinationGrid"
-        aria-live="polite"
-      ></div>
+      <div class="destination-grid" id="destinationGrid" aria-live="polite"></div>
 
       <div class="empty-state hidden" id="emptyState">
 
@@ -484,6 +627,252 @@
 
   </section>
 
+  <!-- ANYWHERE TRAVEL JOURNAL -->
+
+  <section class="section wrap" id="travelJournal">
+
+    <div class="section-heading">
+
+      <p class="eyebrow">THE ANYWHERE TRAVEL JOURNAL</p>
+
+      <h2>Go beyond the destination.</h2>
+
+      <p class="muted">
+        Explore destinations, understand local experiences
+        and discover practical information to help plan
+        a more meaningful journey.
+      </p>
+
+    </div>
+
+    <div class="journal-grid">
+
+      <article class="journal-article">
+
+        <span class="eyebrow">NIGERIA · CITY GUIDE</span>
+
+        <h3>Discovering Lagos beyond the traffic</h3>
+
+        <p>
+          Lagos is one of Nigeria's most recognisable cities.
+          Its identity is shaped by business, entertainment,
+          art, food, coastal communities and a constantly
+          changing urban landscape.
+        </p>
+
+        <p>
+          For visitors, the city offers opportunities to
+          experience Nigerian creativity and everyday life.
+          Exploring different neighbourhoods can reveal
+          a variety of cultural and recreational experiences.
+        </p>
+
+        <h4>Places and experiences to explore</h4>
+
+        <ul>
+          <li>
+            <strong>Lekki Conservation Centre:</strong>
+            A nature attraction known for its green surroundings
+            and elevated walkway.
+          </li>
+
+          <li>
+            <strong>National Museum Lagos:</strong>
+            An opportunity to learn about Nigerian history,
+            art and cultural heritage.
+          </li>
+
+          <li>
+            <strong>Terra Kulture:</strong>
+            A cultural destination featuring Nigerian arts,
+            theatre and creative experiences.
+          </li>
+
+          <li>
+            <strong>Victoria Island:</strong>
+            Explore restaurants, business districts and
+            different parts of Lagos's urban waterfront.
+          </li>
+        </ul>
+
+        <h4>Food and local culture</h4>
+
+        <p>
+          Lagos offers a wide selection of Nigerian dishes.
+          Visitors may encounter jollof rice, suya, grilled fish,
+          akara and other regional favourites. Food experiences
+          can be a useful way to learn about local traditions
+          and ingredients.
+        </p>
+
+        <h4>Planning your visit</h4>
+
+        <p>
+          Traffic can significantly affect travel times.
+          Group nearby attractions together, check opening
+          hours before travelling and arrange reliable transport.
+          Confirm admission prices directly with attractions
+          because these can change.
+        </p>
+
+      </article>
+
+      <article class="journal-article">
+
+        <span class="eyebrow">JAPAN · CULTURE GUIDE</span>
+
+        <h3>Finding the quieter side of Kyoto</h3>
+
+        <p>
+          Kyoto is known for its historic temples, traditional
+          architecture, gardens and cultural heritage.
+          The city provides visitors with an opportunity
+          to explore aspects of Japanese history and
+          traditional ways of life.
+        </p>
+
+        <p>
+          Beyond its popular landmarks, Kyoto has neighbourhoods
+          where small shops, traditional streets and local
+          food experiences contribute to the city's character.
+        </p>
+
+        <h4>Places and experiences to explore</h4>
+
+        <ul>
+          <li>
+            <strong>Higashiyama:</strong>
+            A historic district with traditional streets,
+            shops and cultural landmarks.
+          </li>
+
+          <li>
+            <strong>Arashiyama:</strong>
+            Known for its natural scenery and bamboo grove.
+          </li>
+
+          <li>
+            <strong>Fushimi Inari Taisha:</strong>
+            A major shrine recognised for its distinctive
+            pathway of red torii gates.
+          </li>
+
+          <li>
+            <strong>Kyoto gardens:</strong>
+            Explore traditional Japanese landscape design
+            and peaceful outdoor spaces.
+          </li>
+        </ul>
+
+        <h4>Food and local culture</h4>
+
+        <p>
+          Kyoto has a distinctive food culture, including
+          traditional Japanese sweets, tofu dishes, seasonal
+          ingredients and matcha tea. Visitors can also
+          explore local craft shops and traditional
+          cultural experiences.
+        </p>
+
+        <h4>Planning your visit</h4>
+
+        <p>
+          Popular attractions can become crowded, particularly
+          during seasonal travel periods. Start early where
+          possible, check admission information and respect
+          photography restrictions at cultural sites.
+          Public transport can help visitors move between
+          different parts of the city.
+        </p>
+
+      </article>
+
+      <article class="journal-article">
+
+        <span class="eyebrow">SOUTH AFRICA · NATURE GUIDE</span>
+
+        <h3>Experiencing Cape Town's mountain and coast</h3>
+
+        <p>
+          Cape Town combines mountain landscapes, beaches,
+          historic neighbourhoods and coastal scenery.
+          Its geography creates a distinctive travel experience
+          where outdoor exploration and city activities
+          can complement each other.
+        </p>
+
+        <p>
+          Visitors can discover local history, enjoy
+          waterfront attractions and explore the natural
+          environment surrounding the city.
+        </p>
+
+        <h4>Places and experiences to explore</h4>
+
+        <ul>
+          <li>
+            <strong>Table Mountain:</strong>
+            An iconic natural landmark offering remarkable
+            views of the city and surrounding coastline.
+          </li>
+
+          <li>
+            <strong>V&A Waterfront:</strong>
+            A popular waterfront destination with shops,
+            restaurants and visitor attractions.
+          </li>
+
+          <li>
+            <strong>Camps Bay:</strong>
+            Known for its coastal scenery and beach setting.
+          </li>
+
+          <li>
+            <strong>Kirstenbosch Botanical Garden:</strong>
+            A destination for discovering South Africa's
+            plant life and botanical landscapes.
+          </li>
+        </ul>
+
+        <h4>Food and local culture</h4>
+
+        <p>
+          Cape Town's food scene reflects a mixture of
+          South African traditions and international influences.
+          Visitors can discover local seafood, traditional
+          dishes, markets and neighbourhood restaurants.
+        </p>
+
+        <h4>Planning your visit</h4>
+
+        <p>
+          Mountain weather can change quickly. Check official
+          weather and attraction updates before setting out.
+          Confirm cableway operating conditions where relevant,
+          use established transport services and follow
+          local guidance on outdoor routes.
+        </p>
+
+      </article>
+
+    </div>
+
+    <div class="journal-note">
+
+      <h3>Travel with curiosity and consideration.</h3>
+
+      <p>
+        Responsible travel means respecting local communities,
+        following conservation guidance, supporting legitimate
+        local businesses and learning about the places you visit.
+        Check current travel requirements, official attraction
+        information and local guidance before making your plans.
+      </p>
+
+    </div>
+
+  </section>
+
   <!-- SURPRISE -->
 
   <section class="surprise-band">
@@ -492,9 +881,7 @@
 
       <div>
 
-        <p class="eyebrow light">
-          LEAVE THE DECIDING TO US
-        </p>
+        <p class="eyebrow light">LEAVE THE DECIDING TO US</p>
 
         <h2>
           Not sure where to go?<br>
@@ -611,11 +998,7 @@
 
     </div>
 
-    <div
-      class="planner-results hidden"
-      id="plannerResults"
-      aria-live="polite"
-    ></div>
+    <div class="planner-results hidden" id="plannerResults" aria-live="polite"></div>
 
   </section>
 
@@ -627,9 +1010,7 @@
 
       <div>
 
-        <p class="eyebrow light">
-          A LITTLE INSPIRATION, EVERY DAY
-        </p>
+        <p class="eyebrow light">A LITTLE INSPIRATION, EVERY DAY</p>
 
         <h2>
           Your Daily<br>
@@ -655,13 +1036,9 @@
 
           <span class="eyebrow">TODAY'S DISCOVERY</span>
 
-          <h3 id="dailyName">
-            The world is full of surprises.
-          </h3>
+          <h3 id="dailyName">The world is full of surprises.</h3>
 
-          <p id="dailyDescription">
-            Find your next somewhere.
-          </p>
+          <p id="dailyDescription">Find your next somewhere.</p>
 
         </div>
 
@@ -741,11 +1118,8 @@
 
 <!-- DESTINATION DETAILS MODAL -->
 
-<div
-  class="modal-backdrop hidden"
-  id="modalBackdrop"
-  role="presentation"
->
+<div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+
   <div
     class="detail-modal"
     role="dialog"
@@ -765,16 +1139,14 @@
     <div id="modalContent"></div>
 
   </div>
+
 </div>
 
 <!-- NOTIFICATION -->
 
-<div
-  class="toast"
-  id="toast"
-  role="status"
-  aria-live="polite"
-></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- WEBSITE APPLICATION -->
 
 <script type="module" src="app.js"></script>
 
